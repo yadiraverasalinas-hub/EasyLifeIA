@@ -256,3 +256,260 @@
 .notificationLink:hover {
   background-color: rgba(99, 102, 241, 0.05);
 }
+
+/* Chatbot Floating Badge & Pulse Animation */
+.chatbotBadge {
+  position: fixed;
+  bottom: 85px; /* Safely above bottomNav (68px) */
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.chatbotBadge:hover {
+  transform: scale(1.05) translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+}
+
+.chatbotIcon {
+  font-size: 1.5rem;
+}
+
+.chatbotPulse {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  animation: pulse 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* Chatbot Drawer Panel */
+.chatbotDrawer {
+  position: fixed;
+  bottom: 155px; /* Above chatbotBadge */
+  right: 20px;
+  width: calc(100% - 40px);
+  max-width: 360px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  z-index: 999;
+  animation: slideUpChat 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+
+@keyframes slideUpChat {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.chatbotHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+.onlineStatus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: var(--success);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--success);
+  display: inline-block;
+  animation: blinkDot 1.5s infinite;
+}
+
+@keyframes blinkDot {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+.closeChatBtn {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.closeChatBtn:hover {
+  color: var(--text);
+}
+
+.chatHistory {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background-color: rgba(0, 0, 0, 0.01);
+}
+
+.chatMessage {
+  max-width: 80%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.msgUser {
+  align-self: flex-end;
+  background-color: var(--primary);
+  color: white;
+  border-bottom-right-radius: 2px;
+}
+
+.msgBot {
+  align-self: flex-start;
+  background-color: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 2px;
+  text-align: left;
+}
+
+.msgBot p {
+  margin: 0 0 0.35rem 0;
+}
+
+.msgBot p:last-child {
+  margin: 0;
+}
+
+/* Typing Indicator Animation */
+.typingIndicator {
+  display: flex;
+  gap: 3px;
+  padding: 0.5rem 0.75rem;
+  align-self: flex-start;
+}
+
+.typingIndicator span {
+  font-size: 1.25rem;
+  line-height: 0.5;
+  animation: typingDot 1.4s infinite both;
+  color: var(--text-muted);
+}
+
+.typingIndicator span:nth-child(2) { animation-delay: .2s; }
+.typingIndicator span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes typingDot {
+  0% { opacity: .2; transform: translateY(0); }
+  20% { opacity: 1; transform: translateY(-4px); }
+  100% { opacity: .2; transform: translateY(0); }
+}
+
+/* Suggestion Pill Buttons */
+.suggestionsRow {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  border-top: 1px solid var(--border);
+  background-color: var(--surface);
+  scrollbar-width: none;
+}
+
+.suggestionsRow::-webkit-scrollbar {
+  display: none;
+}
+
+.suggestionBtn {
+  font-size: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.suggestionBtn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background-color: rgba(99, 102, 241, 0.05);
+}
+
+/* Input Fields & Submit inside Chatbot */
+.chatInputRow {
+  display: flex;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--background);
+  gap: 0.5rem;
+}
+
+.chatInputField {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.chatInputField:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.chatSendBtn {
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.chatSendBtn:hover {
+  background-color: var(--primary-hover);
+}

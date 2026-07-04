@@ -274,5 +274,136 @@ export const RECIPES: Recipe[] = [
       "Cerrar y servir."
     ],
     nutrition: { calories: 350, protein: 18, carbs: 30, fat: 18 }
+  },
+  {
+    id: "r13",
+    name: "Causa Rellena",
+    description: "Una deliciosa entrada de papa amarilla prensada con limón, ají amarillo y relleno de pollo deshebrado.",
+    emoji: "🥔",
+    timeMinutes: 40,
+    servings: 3,
+    difficulty: "Medio",
+    category: "Guarniciones",
+    requiredIngredients: ["papa", "pollo", "limón"],
+    optionalIngredients: ["ají amarillo", "mayonesa", "palta", "huevo duro", "sal"],
+    steps: [
+      "Hervir las papas amarillas, pelarlas y prensarlas calientes.",
+      "Amasar la papa con pasta de ají amarillo, limón, aceite y sal al gusto hasta que quede suave.",
+      "Cocinar el pollo, deshilacharlo y mezclarlo con mayonesa.",
+      "En un molde, colocar una capa de masa de papa, luego palta en rodajas y el pollo sazonado.",
+      "Cubrir con otra capa de papa y decorar con rodajas de huevo duro."
+    ],
+    tips: "Prensa las papas dos veces para evitar que queden grumos y la textura sea ultra cremosa.",
+    nutrition: { calories: 310, protein: 16, carbs: 35, fat: 12 }
+  },
+  {
+    id: "r14",
+    name: "Tallarines Verdes con Bistec",
+    description: "Fideos al dente bañados en salsa cremosa de espinaca y albahaca, acompañados de un jugoso bistec.",
+    emoji: "🍝",
+    timeMinutes: 30,
+    servings: 2,
+    difficulty: "Medio",
+    category: "Pastas",
+    requiredIngredients: ["pasta", "queso", "leche", "carne"],
+    optionalIngredients: ["espinaca", "albahaca", "cebolla", "ajo", "aceite", "sal"],
+    steps: [
+      "Hervir agua y cocinar los tallarines hasta que estén al dente.",
+      "Blanquear las hojas de espinaca y albahaca en agua hirviendo por 1 minuto.",
+      "Licuar las hojas con la leche, queso fresco, un diente de ajo y sal al gusto.",
+      "Mezclar la salsa verde con la pasta caliente a fuego lento por 2 minutos.",
+      "En una sartén, freír el bistec sazonado con sal, pimienta y ajo al gusto.",
+      "Servir la pasta caliente coronada con el bistec."
+    ],
+    tips: "Añade nueces pecán licuadas a la salsa para darle un toque crujiente e italiano único.",
+    nutrition: { calories: 650, protein: 42, carbs: 70, fat: 22 }
+  },
+  {
+    id: "r15",
+    name: "Ají de Gallina",
+    description: "Guiso cremoso a base de pechuga de pollo desmenuzada, ají amarillo, leche y pan licuado.",
+    emoji: "🥘",
+    timeMinutes: 35,
+    servings: 4,
+    difficulty: "Medio",
+    category: "Pollo",
+    requiredIngredients: ["pollo", "leche", "arroz"],
+    optionalIngredients: ["pan", "ají amarillo", "cebolla", "ajo", "pecanas", "huevo duro", "sal"],
+    steps: [
+      "Sancochar la pechuga de pollo y deshilacharla. Guardar el caldo.",
+      "Remojar rodajas de pan en leche evaporada por unos minutos y licuar.",
+      "En una olla, dorar cebolla, ajo y pasta de ají amarillo.",
+      "Agregar el pan licuado y caldo de pollo para regular la consistencia.",
+      "Añadir el pollo deshilachado y cocinar a fuego bajo por 10 minutos moviendo constantemente.",
+      "Servir acompañado de arroz blanco, rodajas de papa cocida y huevo duro."
+    ],
+    tips: "Si el guiso queda muy espeso, aligéralo agregando cucharadas del caldo sobrante del pollo.",
+    nutrition: { calories: 480, protein: 34, carbs: 48, fat: 16 }
+  },
+  {
+    id: "r16",
+    name: "Tallarines Rojos con Pollo",
+    description: "Pasta clásica con una salsa a base de tomates licuados, zanahoria, hongo y laurel con presas de pollo.",
+    emoji: "🍝",
+    timeMinutes: 35,
+    servings: 3,
+    difficulty: "Fácil",
+    category: "Pastas",
+    requiredIngredients: ["pasta", "pollo", "tomate"],
+    optionalIngredients: ["zanahoria", "cebolla", "ajo", "laurel", "hongo", "sal"],
+    steps: [
+      "Sazonar las presas de pollo y dorarlas en una olla con aceite. Retirar y reservar.",
+      "En la misma olla, hacer un aderezo con cebolla picada y ajo molido.",
+      "Licuar los tomates y la zanahoria rallada, y verter a la olla con laurel y hongo seco.",
+      "Regresar el pollo a la olla y cocinar a fuego medio por 20 minutos hasta espesar la salsa.",
+      "Cocinar los tallarines en abundante agua con sal.",
+      "Mezclar la pasta escurrida con la salsa roja y las presas de pollo. Servir caliente."
+    ],
+    tips: "Licuar una zanahoria reduce la acidez natural del tomate sin necesidad de añadir azúcar.",
+    nutrition: { calories: 510, protein: 32, carbs: 62, fat: 14 }
+  },
+  {
+    id: "r17",
+    name: "Arroz con Pollo",
+    description: "Delicioso arroz sazonado con culantro licuado y cerveza, con presas de pollo, alverjas y zanahorias.",
+    emoji: "🍛",
+    timeMinutes: 45,
+    servings: 4,
+    difficulty: "Medio",
+    category: "Arroz",
+    requiredIngredients: ["arroz", "pollo", "cebolla"],
+    optionalIngredients: ["culantro", "alverjas", "zanahoria", "ajo", "pimiento", "sal"],
+    steps: [
+      "Dorar el pollo sazonado en una olla grande con aceite. Retirar y reservar.",
+      "En el mismo aceite, freír cebolla, ajo y pasta de ají amarillo.",
+      "Agregar culantro licuado y freír bien hasta que cambie de color.",
+      "Añadir agua o caldo, el pollo reservado, alverjas y zanahoria picada. Cocinar 10 min.",
+      "Retirar el pollo, echar el arroz lavado, pimiento en tiras y tapar.",
+      "Cocinar el arroz a fuego bajo por 20 minutos hasta que granee. Servir con el pollo encima."
+    ],
+    tips: "Usa cerveza rubia en lugar de una parte de agua para un sabor y aroma espectacular.",
+    nutrition: { calories: 540, protein: 31, carbs: 68, fat: 15 }
+  },
+  {
+    id: "r18",
+    name: "Panqueques de Avena y Plátano",
+    description: "Panqueques saludables sin harina y sin azúcar refinada, perfectos para desayunar.",
+    emoji: "🥞",
+    timeMinutes: 12,
+    servings: 1,
+    difficulty: "Fácil",
+    category: "Desayuno",
+    requiredIngredients: ["avena", "huevo"],
+    optionalIngredients: ["plátano", "leche", "canela", "miel", "mantequilla"],
+    steps: [
+      "En una licuadora o procesador, triturar la avena hasta hacerla harina.",
+      "Agregar el plátano maduro, el huevo, una pizca de canela y un chorrito de leche. Licuar bien.",
+      "Calentar una sartén antiadherente con un poquito de mantequilla a fuego medio-bajo.",
+      "Verter porciones de la mezcla formando círculos de tamaño regular.",
+      "Voltear cuando comiencen a salir burbujas en la superficie y cocinar 1 minuto más.",
+      "Servir con miel o rodajas de fruta fresca."
+    ],
+    tips: "Cuanto más maduro esté el plátano, más dulces y esponjosos saldrán tus panqueques.",
+    nutrition: { calories: 290, protein: 12, carbs: 45, fat: 8 }
   }
 ];

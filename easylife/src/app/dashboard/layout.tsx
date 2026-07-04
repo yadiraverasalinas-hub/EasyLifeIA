@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
+import { RECIPES } from "@/lib/recipes";
 import styles from "./dashboard.module.css";
 
 interface Ingredient {
@@ -21,6 +22,98 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [showNotifications, setShowNotifications] = useState(false);
   const [expiringIngredients, setExpiringIngredients] = useState<Ingredient[]>([]);
+
+  const [showChat, setShowChat] = useState(false);
+  const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
+    { sender: "bot", text: "¡Hola! Soy tu asistente de EasyLife AI. 🤖 ¿En qué te puedo ayudar hoy?" }
+  ]);
+  const [chatInput, setChatInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+
+  const suggestions = [
+    "¿Qué cocinar hoy? 🍳",
+    "Ver mi despensa 📦",
+    "¿Cómo va mi presupuesto? 💰",
+  ];
+
+  useEffect(() => {
+    if (showChat) {
+      const container = document.getElementById("chatHistoryContainer");
+      if (container) {
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+  }, [chatMessages, showChat]);
+
+  const handleSendChatMessage = (text: string) => {
+    if (!text.trim()) return;
+    const userMsg = text.trim();
+    
+    // Add user message
+    const updatedMessages = [...chatMessages, { sender: "user" as const, text: userMsg }];
+    setChatMessages(updatedMessages);
+    setChatInput("");
+    setIsTyping(true);
+
+    // Simulate bot typing
+    setTimeout(() => {
+      let replyText = "Lo siento, no entendí tu consulta. Prueba preguntándome sobre tus ingredientes, recetas recomendadas o tu presupuesto.";
+      const query = userMsg.toLowerCase();
+
+      // Read local storage data
+      const savedIngredients = localStorage.getItem("easylife_ingredients");
+      const ingredientsList = savedIngredients ? JSON.parse(savedIngredients) : [];
+      const savedExpenses = localStorage.getItem("easylife_expenses");
+      const expensesList = savedExpenses ? JSON.parse(savedExpenses) : [];
+      const savedBudget = localStorage.getItem("easylife_budget");
+      const budgetAmount = savedBudget ? Number(savedBudget) : 500;
+
+      // Simple keywords matching
+      if (query.includes("hola") || query.includes("buenos") || query.includes("tardes") || query.includes("noches") || query.includes("ayuda")) {
+        replyText = "¡Hola! Estoy listo para ayudarte a organizar tus comidas, despensa y presupuesto. ¿Qué deseas hacer hoy? 😊";
+      } 
+      else if (query.includes("despensa") || query.includes("ingredientes") || query.includes("tengo en casa") || query.includes("mi despensa")) {
+        if (ingredientsList.length === 0) {
+          replyText = "Tu despensa está vacía en este momento. Puedes ir a la sección 'Despensa' para registrar lo que tienes en casa.";
+        } else {
+          const names = ingredientsList.map((i: any) => `${i.name} (${i.quantity} ${i.unit})`).join(", ");
+          replyText = `En tu despensa tienes:\n${names}.`;
+        }
+      } 
+      else if (query.includes("cocinar") || query.includes("receta") || query.includes("recomienda") || query.includes("comer") || query.includes("plato")) {
+        const matchingRecipes = RECIPES.filter(recipe => {
+          const pantryNames = ingredientsList.map((i: any) => i.name.toLowerCase());
+          return recipe.requiredIngredients.some(req => pantryNames.includes(req));
+        });
+
+        if (matchingRecipes.length > 0) {
+          const recList = matchingRecipes.slice(0, 3).map(r => `• ${r.emoji} **${r.name}** (${r.timeMinutes} min - ${r.difficulty})`).join("\n");
+          replyText = `Basándome en lo que tienes en la despensa, te recomiendo estas recetas:\n\n${recList}\n\n¿Quieres ver los pasos de alguna en la pestaña Recetas?`;
+        } else {
+          const randomRecipes = RECIPES.slice(0, 3).map(r => `• ${r.emoji} **${r.name}** (${r.timeMinutes} min)`).join("\n");
+          replyText = `No encontré recetas que coincidan exactamente con tus ingredientes actuales, pero aquí tienes algunas opciones rápidas:\n\n${randomRecipes}`;
+        }
+      }
+      else if (query.includes("presupuesto") || query.includes("gasto") || query.includes("ahorro") || query.includes("dinero") || query.includes("soles") || query.includes("finanzas")) {
+        const totalSpent = expensesList.reduce((sum: number, e: any) => sum + e.amount, 0);
+        const remaining = budgetAmount - totalSpent;
+        replyText = `📊 **Estado de tu presupuesto:**\n• Presupuesto mensual: S/ ${budgetAmount.toFixed(2)}\n• Gastado hasta ahora: S/ ${totalSpent.toFixed(2)}\n• Disponible: S/ ${remaining.toFixed(2)}`;
+        if (remaining < 0) {
+          replyText += "\n\n⚠️ ¡Has excedido tu presupuesto mensual! Te sugiero cocinar más en casa para ahorrar.";
+        } else if (remaining < budgetAmount * 0.2) {
+          replyText += "\n\n⚠️ Te queda menos del 20% de tu presupuesto. ¡Ten cuidado con tus compras!";
+        } else {
+          replyText += "\n\nSolución inteligente: Sigue comprando solo lo necesario y regístralo aquí.";
+        }
+      }
+      else if (query.includes("gracias") || query.includes("gracia") || query.includes("buenisimo") || query.includes("genial")) {
+        replyText = "¡De nada! Estoy aquí para hacer tu vida más fácil y saludable. 🥣✨";
+      }
+
+      setChatMessages(prev => [...prev, { sender: "bot", text: replyText }]);
+      setIsTyping(false);
+    }, 1000);
+  };
 
   useEffect(() => {
     const saved = localStorage.getItem("easylife_ingredients");
@@ -174,6 +267,84 @@ export default function DashboardLayout({
           </Link>
         ))}
       </nav>
+
+      {/* Floating Chatbot Widget */}
+      <button 
+        className={styles.chatbotBadge} 
+        onClick={() => setShowChat(!showChat)}
+        title="Asistente de IA"
+      >
+        <span className={styles.chatbotIcon}>🤖</span>
+        <span className={styles.chatbotPulse} />
+      </button>
+
+      {/* Chatbot Drawer */}
+      {showChat && (
+        <div className={`glass-panel ${styles.chatbotDrawer}`}>
+          <div className={styles.chatbotHeader}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <span style={{ fontSize: "1.25rem" }}>🤖</span>
+              <div style={{ textAlign: "left" }}>
+                <h4 style={{ margin: 0, fontSize: "0.95rem" }}>EasyLife AI Assistant</h4>
+                <span className={styles.onlineStatus}>
+                  <span className={styles.statusDot} />
+                  Online
+                </span>
+              </div>
+            </div>
+            <button className={styles.closeChatBtn} onClick={() => setShowChat(false)}>✕</button>
+          </div>
+          
+          <div className={styles.chatHistory} id="chatHistoryContainer">
+            {chatMessages.map((msg, idx) => (
+              <div 
+                key={idx} 
+                className={`${styles.chatMessage} ${msg.sender === "user" ? styles.msgUser : styles.msgBot}`}
+              >
+                {msg.text.split("\n").map((line, lIdx) => (
+                  <p key={lIdx} style={{ margin: "0 0 0.25rem 0" }}>{line}</p>
+                ))}
+              </div>
+            ))}
+            {isTyping && (
+              <div className={`${styles.chatMessage} ${styles.msgBot} ${styles.typingIndicator}`}>
+                <span>.</span><span>.</span><span>.</span>
+              </div>
+            )}
+          </div>
+
+          <div className={styles.suggestionsRow}>
+            {suggestions.map((s, idx) => (
+              <button 
+                key={idx} 
+                className={styles.suggestionBtn}
+                onClick={() => handleSendChatMessage(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendChatMessage(chatInput);
+            }} 
+            className={styles.chatInputRow}
+          >
+            <input 
+              type="text" 
+              placeholder="Pregúntame algo..." 
+              value={chatInput} 
+              onChange={e => setChatInput(e.target.value)} 
+              className={styles.chatInputField}
+            />
+            <button type="submit" className={styles.chatSendBtn}>
+              ➔
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

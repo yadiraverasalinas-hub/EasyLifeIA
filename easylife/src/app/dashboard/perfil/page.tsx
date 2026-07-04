@@ -26,6 +26,14 @@ export default function Perfil() {
   const [isEditingPreferences, setIsEditingPreferences] = useState(false);
   const [cookedRecipes, setCookedRecipes] = useState<any[]>([]);
 
+  const [isPremium, setIsPremium] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
+  const [cardName, setCardName] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
+
   useEffect(() => {
     const user = localStorage.getItem("easylife_user");
     if (user) setEmail(JSON.parse(user).email || "usuario@ejemplo.com");
@@ -40,6 +48,9 @@ export default function Perfil() {
     
     const savedCooked = localStorage.getItem("easylife_cooked_recipes");
     if (savedCooked) setCookedRecipes(JSON.parse(savedCooked));
+
+    const savedPremium = localStorage.getItem("easylife_premium");
+    if (savedPremium) setIsPremium(savedPremium === "true");
   }, []);
 
   const handleLogout = () => {
@@ -51,8 +62,37 @@ export default function Perfil() {
     if (confirm("¿Seguro que deseas limpiar toda la aplicación? Se eliminarán todos tus datos.")) {
       localStorage.removeItem("easylife_ingredients");
       localStorage.removeItem("easylife_shopping_list");
+      localStorage.removeItem("easylife_premium");
       alert("Datos limpiados correctamente.");
       router.refresh();
+    }
+  };
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cardNumber || !cardExpiry || !cardCvv || !cardName) {
+      alert("Por favor completa todos los campos del pago.");
+      return;
+    }
+    setIsProcessing(true);
+    setTimeout(() => {
+      setIsProcessing(false);
+      setIsPremium(true);
+      localStorage.setItem("easylife_premium", "true");
+      setShowPaymentModal(false);
+      setCardNumber("");
+      setCardExpiry("");
+      setCardCvv("");
+      setCardName("");
+      alert("🎉 ¡Suscripción Premium activada con éxito! Bienvenido a EasyLife AI Premium.");
+    }, 2000);
+  };
+
+  const handleCancelSubscription = () => {
+    if (confirm("¿Estás seguro de que deseas cancelar tu suscripción Premium? Perderás acceso a las funciones exclusivas.")) {
+      setIsPremium(false);
+      localStorage.removeItem("easylife_premium");
+      alert("Suscripción cancelada. Volverás al Plan Gratuito.");
     }
   };
 
@@ -260,10 +300,13 @@ export default function Perfil() {
         <h1>Mi Perfil</h1>
       </header>
 
-      <div className={`glass-panel ${styles.avatarCard}`}>
-        <div className={styles.avatarCircle}>{avatar}</div>
+      <div className={`glass-panel ${styles.avatarCard} ${isPremium ? styles.avatarCardPremium : ""}`}>
+        <div className={`${styles.avatarCircle} ${isPremium ? styles.avatarCirclePremium : ""}`}>{avatar}</div>
         <div>
-          <h2 className={styles.userName}>{email.split("@")[0]}</h2>
+          <h2 className={styles.userName} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            {email.split("@")[0]}
+            {isPremium && <span className={styles.premiumBadge}>⭐ Premium</span>}
+          </h2>
           <p className={styles.userEmail}>{email}</p>
         </div>
       </div>
@@ -338,18 +381,33 @@ export default function Perfil() {
       </div>
 
       {/* Subscription */}
-      <div className={`glass-panel ${styles.subscriptionCard}`}>
+      <div className={`glass-panel ${styles.subscriptionCard} ${isPremium ? styles.subscriptionCardPremium : ""}`}>
         <div className={styles.subscriptionHeader}>
           <h3>⭐ Suscripción Premium</h3>
-          <span className={styles.currentPlan}>Plan Gratuito</span>
+          <span className={isPremium ? styles.currentPlanPremium : styles.currentPlan}>
+            {isPremium ? "Plan Premium Activo ⭐" : "Plan Gratuito"}
+          </span>
         </div>
         <div className={styles.subscriptionContent}>
-          <p className={styles.subscriptionDesc}>
-            Obtén acceso a funciones premium como recetas ilimitadas, reportes avanzados y más.
-          </p>
-          <button className={styles.upgradeBtn}>
-            Actualizar a Premium - S/ 19.90/mes
-          </button>
+          {isPremium ? (
+            <>
+              <p className={styles.subscriptionDesc} style={{ color: "var(--text)" }}>
+                ¡Gracias por ser un miembro Premium! Tienes acceso ilimitado a todas las recetas, estadísticas detalladas e IA avanzada.
+              </p>
+              <button className={styles.cancelUpgradeBtn} onClick={handleCancelSubscription}>
+                Cancelar Suscripción
+              </button>
+            </>
+          ) : (
+            <>
+              <p className={styles.subscriptionDesc}>
+                Obtén acceso a funciones premium como recetas ilimitadas, reportes avanzados y más.
+              </p>
+              <button className={styles.upgradeBtn} onClick={() => setShowPaymentModal(true)}>
+                Actualizar a Premium - S/ 19.90/mes
+              </button>
+            </>
+          )}
           <div className={styles.featuresList}>
             <div className={styles.featureItem}>
               <span className={styles.featureIcon}>✓</span>
@@ -381,6 +439,82 @@ export default function Perfil() {
       </div>
 
       <p className={styles.version}>EasyLife AI · MVP v1.0</p>
+
+      {/* Payment Modal */}
+      {showPaymentModal && (
+        <div className={styles.modalOverlay}>
+          <div className={`glass-panel ${styles.modalContent}`}>
+            <div className={styles.modalHeader}>
+              <h3>💳 Activar EasyLife Premium</h3>
+              <button className={styles.closeModalBtn} onClick={() => setShowPaymentModal(false)}>✕</button>
+            </div>
+            <form onSubmit={handleSubscribe} className={styles.paymentForm}>
+              <p className={styles.paymentIntro}>
+                Estás a un paso de activar todas las funciones avanzadas por <strong>S/ 19.90 al mes</strong>. Puedes cancelar cuando quieras.
+              </p>
+              
+              <div className={styles.modalInputGroup}>
+                <label>Nombre en la Tarjeta</label>
+                <input 
+                  type="text" 
+                  value={cardName} 
+                  onChange={e => setCardName(e.target.value)} 
+                  placeholder="Ej. Juan Pérez" 
+                  required 
+                />
+              </div>
+
+              <div className={styles.modalInputGroup}>
+                <label>Número de Tarjeta</label>
+                <input 
+                  type="text" 
+                  value={cardNumber} 
+                  onChange={e => {
+                    const val = e.target.value.replace(/\D/g, "").slice(0, 16);
+                    const formatted = val.match(/.{1,4}/g)?.join(" ") || val;
+                    setCardNumber(formatted);
+                  }} 
+                  placeholder="xxxx xxxx xxxx xxxx" 
+                  required 
+                />
+              </div>
+
+              <div className={styles.modalFormRow}>
+                <div className={styles.modalInputGroup} style={{ flex: 1 }}>
+                  <label>Expiración</label>
+                  <input 
+                    type="text" 
+                    value={cardExpiry} 
+                    onChange={e => {
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 4);
+                      const formatted = val.length > 2 ? `${val.slice(0,2)}/${val.slice(2)}` : val;
+                      setCardExpiry(formatted);
+                    }} 
+                    placeholder="MM/AA" 
+                    required 
+                  />
+                </div>
+                <div className={styles.modalInputGroup} style={{ flex: 1 }}>
+                  <label>CVV</label>
+                  <input 
+                    type="password" 
+                    value={cardCvv} 
+                    onChange={e => setCardCvv(e.target.value.replace(/\D/g, "").slice(0, 3))} 
+                    placeholder="***" 
+                    required 
+                  />
+                </div>
+              </div>
+
+              <button type="submit" className={styles.payBtn} disabled={isProcessing}>
+                {isProcessing ? "Procesando pago..." : "Pagar y Activar Premium"}
+              </button>
+              
+              <p className={styles.paymentSecure}>🔒 Pago seguro simulado de prueba</p>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

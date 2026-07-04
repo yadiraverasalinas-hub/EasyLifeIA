@@ -29,10 +29,12 @@ export default function Pantry() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
+  const getTodayString = () => new Date().toISOString().split("T")[0];
+
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("Unidad");
-  const [expiry, setExpiry] = useState("");
+  const [expiry, setExpiry] = useState(getTodayString());
 
   useEffect(() => {
     const saved = localStorage.getItem("easylife_ingredients");
@@ -60,7 +62,7 @@ export default function Pantry() {
     if (!name || !quantity) return;
     const newIngredient: Ingredient = { id: Date.now().toString(), name, quantity, unit, expiry };
     save([...ingredients, newIngredient]);
-    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry("");
+    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry(getTodayString());
     setIsAdding(false);
   };
 
@@ -71,7 +73,7 @@ export default function Pantry() {
       i.id === editingId ? { ...i, name, quantity, unit, expiry } : i
     );
     save(updatedIngredients);
-    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry("");
+    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry(getTodayString());
     setIsEditing(false);
     setEditingId(null);
   };
@@ -87,7 +89,7 @@ export default function Pantry() {
   };
 
   const cancelEdit = () => {
-    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry("");
+    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry(getTodayString());
     setIsEditing(false);
     setEditingId(null);
   };

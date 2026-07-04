@@ -12,6 +12,7 @@ interface ShoppingItem {
   unit?: string;
   category?: string;
   priority?: "low" | "medium" | "high";
+  price?: number;
 }
 
 export default function Compras() {
@@ -21,6 +22,7 @@ export default function Compras() {
   const [newUnit, setNewUnit] = useState("Unidad");
   const [newCategory, setNewCategory] = useState("");
   const [newPriority, setNewPriority] = useState<"low" | "medium" | "high">("medium");
+  const [newPrice, setNewPrice] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -48,6 +50,7 @@ export default function Compras() {
       category: newCategory.trim(),
       priority: newPriority,
       checked: false,
+      price: newPrice.trim() ? parseFloat(newPrice) : undefined,
     };
     saveItems([...items, item]);
     setNewItem("");
@@ -55,6 +58,7 @@ export default function Compras() {
     setNewUnit("Unidad");
     setNewCategory("");
     setNewPriority("medium");
+    setNewPrice("");
     setIsAdding(false);
   };
 
@@ -62,7 +66,15 @@ export default function Compras() {
     e.preventDefault();
     if (!newItem.trim() || !editingId) return;
     const updatedItems = items.map(i =>
-      i.id === editingId ? { ...i, name: newItem.trim(), quantity: newQty.trim(), unit: newUnit, category: newCategory.trim(), priority: newPriority } : i
+      i.id === editingId ? { 
+        ...i, 
+        name: newItem.trim(), 
+        quantity: newQty.trim(), 
+        unit: newUnit, 
+        category: newCategory.trim(), 
+        priority: newPriority,
+        price: newPrice.trim() ? parseFloat(newPrice) : undefined
+      } : i
     );
     saveItems(updatedItems);
     setNewItem("");
@@ -70,6 +82,7 @@ export default function Compras() {
     setNewUnit("Unidad");
     setNewCategory("");
     setNewPriority("medium");
+    setNewPrice("");
     setIsEditing(false);
     setEditingId(null);
   };
@@ -80,6 +93,7 @@ export default function Compras() {
     setNewUnit(item.unit || "Unidad");
     setNewCategory(item.category || "");
     setNewPriority(item.priority || "medium");
+    setNewPrice(item.price !== undefined ? String(item.price) : "");
     setEditingId(item.id);
     setIsEditing(true);
     setIsAdding(false);
@@ -91,12 +105,50 @@ export default function Compras() {
     setNewUnit("Unidad");
     setNewCategory("");
     setNewPriority("medium");
+    setNewPrice("");
     setIsEditing(false);
     setEditingId(null);
   };
 
+  const registerExpenseFromItem = (item: ShoppingItem) => {
+    const savedExpenses = localStorage.getItem("easylife_expenses");
+    const expensesList = savedExpenses ? JSON.parse(savedExpenses) : [];
+    
+    let price = item.price || 0;
+    if (!price) {
+      const input = prompt(`💰 Introduce el precio/costo de "${item.name}" (S/):`, "0");
+      if (input === null) return; // cancelled
+      price = parseFloat(input) || 0;
+    }
+    
+    const category = item.category || "Otros";
+    const validCategories = ["Carnes", "Verduras", "Lácteos", "Granos", "Bebidas", "Snacks", "Limpieza", "Otros"];
+    const matchedCategory = validCategories.find(c => c.toLowerCase() === category.toLowerCase()) || "Otros";
+    
+    const newExpense = {
+      id: Date.now().toString() + Math.random(),
+      description: `${item.name} (Lista de Compras)`,
+      amount: price,
+      category: matchedCategory,
+      date: new Date().toISOString().split("T")[0],
+    };
+    
+    localStorage.setItem("easylife_expenses", JSON.stringify([newExpense, ...expensesList]));
+    alert(`💰 Gasto registrado: ${item.name} por S/ ${price.toFixed(2)} en la categoría ${matchedCategory}.`);
+  };
+
   const toggleItem = (id: string) => {
-    saveItems(items.map(i => i.id === id ? { ...i, checked: !i.checked } : i));
+    const updated = items.map(i => {
+      if (i.id === id) {
+        const nextChecked = !i.checked;
+        if (nextChecked) {
+          registerExpenseFromItem(i);
+        }
+        return { ...i, checked: nextChecked };
+      }
+      return i;
+    });
+    saveItems(updated);
   };
 
   const removeItem = (id: string) => {
@@ -115,12 +167,13 @@ export default function Compras() {
     const saved = localStorage.getItem("easylife_ingredients");
     const pantry: { id: string; name: string; quantity: string; unit: string; expiry: string }[] = saved ? JSON.parse(saved) : [];
 
+    const todayStr = new Date().toISOString().split("T")[0];
     const newPantryItems = checkedItems.map(item => ({
       id: Date.now().toString() + Math.random(),
       name: item.name.charAt(0).toUpperCase() + item.name.slice(1),
       quantity: item.quantity || "1",
-      unit: "Unidad",
-      expiry: "",
+      unit: item.unit || "Unidad",
+      expiry: todayStr,
     }));
 
     localStorage.setItem("easylife_ingredients", JSON.stringify([...pantry, ...newPantryItems]));
@@ -193,6 +246,14 @@ export default function Compras() {
             />
           </div>
           <div className={styles.formRow}>
+            <input
+              type="number"
+              step="0.01"
+              placeholder="Precio / Costo (S/) [Opcional]"
+              value={newPrice}
+              onChange={e => setNewPrice(e.target.value)}
+              className={styles.addInput}
+            />
             <select
               value={newPriority}
               onChange={e => setNewPriority(e.target.value as "low" | "medium" | "high")}
@@ -202,8 +263,10 @@ export default function Compras() {
               <option value="medium">Prioridad media</option>
               <option value="high">Prioridad alta</option>
             </select>
-            <button type="submit" className={styles.saveBtn}>
-              {isEditing ? "Actualizar" : "Agregar"}
+          </div>
+          <div className={styles.formRow} style={{ justifyContent: "flex-end", marginTop: "0.5rem" }}>
+            <button type="submit" className={styles.saveBtn} style={{ width: "100%" }}>
+              {isEditing ? "Actualizar Ítem" : "Agregar Ítem"}
             </button>
           </div>
         </form>
@@ -232,6 +295,9 @@ export default function Compras() {
                       <div className={styles.itemDetails}>
                         {item.quantity && <span className={styles.itemQty}>{item.quantity} {item.unit}</span>}
                         {item.category && <span className={styles.itemCategory}>{item.category}</span>}
+                        {item.price !== undefined && item.price > 0 && (
+                          <span className={styles.itemPrice}>S/ {item.price.toFixed(2)}</span>
+                        )}
                         {item.fromRecipe && (
                           <span className={styles.itemRecipe}>Para: {item.fromRecipe}</span>
                         )}
@@ -276,6 +342,9 @@ export default function Compras() {
                       <div className={styles.itemDetails}>
                         {item.quantity && <span className={styles.itemQty}>{item.quantity} {item.unit}</span>}
                         {item.category && <span className={styles.itemCategory}>{item.category}</span>}
+                        {item.price !== undefined && item.price > 0 && (
+                          <span className={styles.itemPrice}>S/ {item.price.toFixed(2)}</span>
+                        )}
                       </div>
                     </div>
                     <div className={styles.cardActions}>

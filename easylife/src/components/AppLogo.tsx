@@ -8,13 +8,28 @@ type AppLogoProps = {
 
 export default function AppLogo({ className, size = 40 }: AppLogoProps) {
   return (
-    <div className={className} style={{ width: size, height: size, minWidth: size, minHeight: size, flexShrink: 0 }}>
+    <div
+      className={className}
+      style={{
+        width: size,
+        height: size,
+        minWidth: size,
+        minHeight: size,
+        flexShrink: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#d63d45",
+        borderRadius: 18,
+        overflow: "hidden",
+      }}
+    >
       <Image
-        src={getAssetPath("/logo.jpeg")}
+        src={getAssetPath("/logo.jpg")}
         alt="EasyLife AI"
         width={size}
         height={size}
-        style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 14 }}
+        style={{ width: "100%", height: "100%", objectFit: "contain", background: "transparent" }}
         priority
       />
     </div>

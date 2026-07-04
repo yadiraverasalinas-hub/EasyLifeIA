@@ -79,6 +79,22 @@
   box-shadow: var(--shadow-lg);
 }
 
+.recipeCardLocked {
+  opacity: 0.78;
+  cursor: pointer;
+  border: 1px dashed rgba(255, 223, 0, 0.8);
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.premiumLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #ffd700, #ffb700);
+  color: #333;
+}
+
 .cardTop {
   display: flex;
   justify-content: space-between;

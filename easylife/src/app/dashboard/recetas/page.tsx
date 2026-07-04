@@ -20,6 +20,7 @@ export default function Recetas() {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [isPremium, setIsPremium] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("easylife_ingredients");
@@ -29,6 +30,9 @@ export default function Recetas() {
 
     const savedProfile = localStorage.getItem("easylife_profile");
     if (savedProfile) setUserProfile(JSON.parse(savedProfile));
+
+    const premiumStatus = localStorage.getItem("easylife_premium");
+    setIsPremium(premiumStatus === "true");
 
     const sorted = [...RECIPES].sort((a, b) => {
       const aMatch = a.requiredIngredients.filter(ri => names.some(n => n.includes(ri) || ri.includes(n))).length;
@@ -260,11 +264,18 @@ export default function Recetas() {
         <div className={styles.recipesGrid}>
           {filteredRecipes.map(recipe => {
             const pct = getMatchPercent(recipe);
+            const isLocked = recipe.premium && !isPremium;
             return (
               <div
                 key={recipe.id}
-                className={`glass-panel ${styles.recipeCard}`}
-                onClick={() => setSelectedRecipe(recipe)}
+                className={`glass-panel ${styles.recipeCard} ${isLocked ? styles.recipeCardLocked : ""}`}
+                onClick={() => {
+                  if (isLocked) {
+                    alert("Esta receta es exclusiva de Premium. Activa Premium desde tu perfil para acceder a más recetas especiales.");
+                    return;
+                  }
+                  setSelectedRecipe(recipe);
+                }}
               >
                 <div className={styles.cardTop}>
                   <span className={styles.emoji}>{recipe.emoji}</span>
@@ -272,6 +283,9 @@ export default function Recetas() {
                     <span className={`${styles.diffBadge} ${styles["diff_" + recipe.difficulty.toLowerCase().replace("á","a").replace("é","e").replace("í","i")]}`}>
                       {recipe.difficulty}
                     </span>
+                    {recipe.premium && (
+                      <span className={styles.premiumLabel}>⭐ Premium</span>
+                    )}
                     {isFavoriteCategory(recipe) && (
                       <span className={styles.favBadge}>⭐ Favorita</span>
                     )}
@@ -281,7 +295,7 @@ export default function Recetas() {
                   </div>
                 </div>
                 <h3 className={styles.recipeName}>{recipe.name}</h3>
-                <p className={styles.recipeDesc}>{recipe.description}</p>
+                <p className={styles.recipeDesc}>{isLocked ? "Receta exclusiva para miembros Premium." : recipe.description}</p>
                 <div className={styles.cardMeta}>
                   <span>⏱ {recipe.timeMinutes} min</span>
                   <span>👥 {recipe.servings}</span>

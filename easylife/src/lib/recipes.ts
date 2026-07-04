@@ -20,6 +20,7 @@ export interface Recipe {
     carbs: number; // gramos
     fat: number; // gramos
   };
+  premium?: boolean;
 }
 
 export const RECIPES: Recipe[] = [
@@ -405,5 +406,95 @@ export const RECIPES: Recipe[] = [
     ],
     tips: "Cuanto más maduro esté el plátano, más dulces y esponjosos saldrán tus panqueques.",
     nutrition: { calories: 290, protein: 12, carbs: 45, fat: 8 }
+  },
+  {
+    id: "r19",
+    name: "Ceviche Clásico",
+    description: "Ceviche peruano fresco, cítrico y perfecto como entrada ligera.",
+    emoji: "🍋",
+    timeMinutes: 20,
+    servings: 3,
+    difficulty: "Medio",
+    category: "Pescados",
+    requiredIngredients: ["pescado", "limón", "cebolla"],
+    optionalIngredients: ["ají limo", "cilantro", "sal", "camote", "maíz"],
+    steps: [
+      "Cortar el pescado en cubos pequeños y colocarlo en un bowl frío.",
+      "Agregar sal y dejar reposar 2 minutos para sazonar.",
+      "Verter el jugo de limón sobre el pescado y mezclar suavemente.",
+      "Incorporar la cebolla en julianas, el cilantro picado y el ají al gusto.",
+      "Dejar marinar 5-8 minutos hasta que el pescado cambie de color.",
+      "Servir con camote y maíz chulpe si deseas."
+    ],
+    tips: "El pescado debe estar muy frío y el limón recién exprimido para lograr un ceviche fresco.",
+    premium: true,
+    nutrition: { calories: 220, protein: 28, carbs: 10, fat: 6 }
+  },
+  {
+    id: "r20",
+    name: "Rocoto Relleno",
+    description: "Un plato tradicional peruano con rocoto picante, carne molida y queso gratinado.",
+    emoji: "🌶️",
+    timeMinutes: 60,
+    servings: 4,
+    difficulty: "Difícil",
+    category: "Tradicional",
+    requiredIngredients: ["rocoto", "carne", "queso"],
+    optionalIngredients: ["cebolla", "ajo", "leche", "pan", "huevo", "perejil"],
+    steps: [
+      "Cortar los rocotos por la mitad y retirar semillas con cuidado.",
+      "Hervirlos en agua con sal y hojas de laurel por 10 minutos. Escurrir.",
+      "Preparar el relleno sofriendo carne, cebolla, ajo y condimentos.",
+      "Agregar pan remojado en leche y huevos batidos al relleno.",
+      "Rellenar los rocotos con la carne y cubrir con queso.",
+      "Gratinar en el horno hasta que el queso esté dorado. Servir caliente."
+    ],
+    tips: "Usa guantes para limpiar el rocoto y ajusta el picante con limón o queso adicional.",
+    premium: true,
+    nutrition: { calories: 530, protein: 26, carbs: 18, fat: 38 }
+  },
+  {
+    id: "r21",
+    name: "Anticuchos de Corazón",
+    description: "Brochetas de corazón marinadas, con sabor intenso y tradición peruana.",
+    emoji: "🍢",
+    timeMinutes: 40,
+    servings: 3,
+    difficulty: "Medio",
+    category: "Tradicional",
+    requiredIngredients: ["corazón", "ají panca", "ajo"],
+    optionalIngredients: ["vinagre", "orégano", "comino", "papas", "maíz"],
+    steps: [
+      "Cortar el corazón en cubos regulares y retirar grasa visible.",
+      "Marinar con pasta de ají panca, ajo molido, comino, orégano y vinagre.",
+      "Dejar reposar al menos 30 minutos.",
+      "Ensartar los cubos en brochetas.",
+      "Asar a la parrilla o sartén bien caliente hasta dorar por todos lados.",
+      "Servir con papas sancochadas y salsa de ocopa o ají."
+    ],
+    premium: true,
+    nutrition: { calories: 410, protein: 35, carbs: 14, fat: 24 }
+  },
+  {
+    id: "r22",
+    name: "Canelones de Espinaca y Ricotta",
+    description: "Canelones rellenos con espinaca, ricotta y salsa de tomate gratinada.",
+    emoji: "🧀",
+    timeMinutes: 55,
+    servings: 4,
+    difficulty: "Medio",
+    category: "Pastas",
+    requiredIngredients: ["pasta", "espinaca", "queso"],
+    optionalIngredients: ["ricotta", "tomate", "ajo", "cebolla", "nuez moscada"],
+    steps: [
+      "Cocinar los canelones hasta que estén al dente y enfriar en agua.",
+      "Saltear la espinaca con ajo y mezclar con queso ricotta y nuez moscada.",
+      "Rellenar los tubos de pasta con la mezcla de espinaca.",
+      "Colocar los canelones en una fuente con salsa de tomate.",
+      "Cubrir con más salsa y queso rallado.",
+      "Hornear 20 minutos hasta gratinar. Servir caliente."
+    ],
+    premium: true,
+    nutrition: { calories: 410, protein: 15, carbs: 48, fat: 16 }
   }
 ];

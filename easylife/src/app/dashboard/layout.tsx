@@ -71,6 +71,7 @@ export default function DashboardLayout({
       // Read local storage data
       const savedIngredients = localStorage.getItem("easylife_ingredients");
       const ingredientsList = savedIngredients ? JSON.parse(savedIngredients) : [];
+      const pantryNames = ingredientsList.map((i: any) => i.name.toLowerCase());
       const savedExpenses = localStorage.getItem("easylife_expenses");
       const expensesList = savedExpenses ? JSON.parse(savedExpenses) : [];
       const savedBudget = localStorage.getItem("easylife_budget");
@@ -100,6 +101,30 @@ export default function DashboardLayout({
         } else {
           const randomRecipes = RECIPES.slice(0, 3).map(r => `• ${r.emoji} **${r.name}** (${r.timeMinutes} min)`).join("\n");
           replyText = `No encontré recetas que coincidan exactamente con tus ingredientes actuales, pero aquí tienes algunas opciones rápidas:\n\n${randomRecipes}`;
+        }
+      }
+      else if (query.includes("analiza") || query.includes("resultado") || query.includes("resultados") || query.includes("rendimiento") || query.includes("sugerir")) {
+        const availableRecipes = RECIPES.filter(recipe =>
+          recipe.requiredIngredients.every(req => pantryNames.includes(req))
+        );
+        const premiumAvailable = availableRecipes.filter(r => r.premium).length;
+        const avgTime = availableRecipes.length
+          ? Math.round(availableRecipes.reduce((sum, r) => sum + r.timeMinutes, 0) / availableRecipes.length)
+          : 0;
+        const categoriesCount = availableRecipes.reduce((acc: Record<string, number>, recipe) => {
+          acc[recipe.category] = (acc[recipe.category] || 0) + 1;
+          return acc;
+        }, {});
+        const bestCategoryEntry = Object.entries(categoriesCount).sort((a, b) => b[1] - a[1])[0];
+        const bestCategoryLabel = bestCategoryEntry ? `${bestCategoryEntry[0]} (${bestCategoryEntry[1]})` : "Ninguna aún";
+
+        replyText = `Analizando tu despensa...\n• Recetas listas para cocinar: ${availableRecipes.length}\n• Premium disponibles: ${premiumAvailable}\n• Tiempo promedio estimado: ${avgTime || "?"} min\n• Categoría más frecuente: ${bestCategoryLabel}\n\nTe recomiendo priorizar recetas con ingredientes que ya tienes y aprovechar las recetas premium cuando quieras más variedad.`;
+      }
+      else if (query.includes("premium") || query.includes("plan premium") || query.includes("suscripción") || query.includes("beneficios")) {
+        if (isPremium) {
+          replyText = "¡Ya eres Premium! Disfruta de recetas exclusivas, análisis más inteligentes y acceso prioritario en el asistente. 😊";
+        } else {
+          replyText = "EasyLife Premium te ofrece recetas exclusivas, sugerencias más inteligentes y un asistente que te ayuda a ahorrar tiempo y dinero. Activa Premium desde tu perfil para acceder a todo esto.";
         }
       }
       else if (query.includes("presupuesto") || query.includes("gasto") || query.includes("ahorro") || query.includes("dinero") || query.includes("soles") || query.includes("finanzas")) {

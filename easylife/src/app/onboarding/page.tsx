@@ -69,9 +69,6 @@ export default function Onboarding() {
       {/* Logo en la parte superior */}
       <div className={styles.logoRow}>
         <AppLogo className={styles.logoImg} size={40} />
-        <span className={styles.logoLabel}>
-          EasyLife <span className={styles.logoAI}>AI</span>
-        </span>
       </div>
 
       <div className={styles.slideWrapper}>

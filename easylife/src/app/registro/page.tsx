@@ -53,10 +53,6 @@ export default function Registro() {
         <div className={styles.loginHeader}>
           <div className={styles.logo}>
             <AppLogo className={styles.logoImage} size={56} />
-            <div className={styles.logoTextGroup}>
-              <span className={styles.logoName}>EasyLife</span>
-              <span className={styles.logoTagline}>AI</span>
-            </div>
           </div>
         </div>
 

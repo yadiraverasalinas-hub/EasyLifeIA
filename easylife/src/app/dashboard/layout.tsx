@@ -203,10 +203,6 @@ export default function DashboardLayout({
       <header className={styles.dashboardHeader}>
         <div className={styles.logoContainer}>
           <AppLogo className={styles.logoImage} size={40} />
-          <div className={styles.logoText}>
-            <span className={styles.logoName}>EasyLife</span>
-            <span className={styles.logoTagline}>AI</span>
-          </div>
         </div>
 
         {/* Notification Bell — moved to header */}

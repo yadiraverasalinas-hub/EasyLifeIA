@@ -5,9 +5,31 @@
   margin-bottom: 1.5rem;
 }
 
+.headerActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .subtitle {
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+.shareBtn {
+  background-color: #25D366;
+  color: white;
+  padding: 0.5rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+
+.shareBtn:hover {
+  background-color: #128C7E;
+  transform: translateY(-1px);
 }
 
 .addBtn {

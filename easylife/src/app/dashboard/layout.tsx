@@ -192,6 +192,15 @@ export default function DashboardLayout({
 
   return (
     <div className={styles.dashboardContainer}>
+      <header className={styles.dashboardHeader}>
+        <div className={styles.logoContainer}>
+          <div className={styles.logoIcon}>🥣</div>
+          <div className={styles.logoText}>
+            <span className={styles.logoName}>EasyLife</span>
+            <span className={styles.logoTagline}>AI</span>
+          </div>
+        </div>
+      </header>
       <main className={styles.mainContent}>
         {/* Notification Bell */}
         <div className={styles.notificationContainer}>

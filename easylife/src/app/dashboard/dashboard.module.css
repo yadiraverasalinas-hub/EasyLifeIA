@@ -15,7 +15,7 @@
   padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   z-index: 5;
 }
@@ -121,15 +121,15 @@
   }
   
   .notificationBell:hover {
-    background-color: rgba(99, 102, 241, 0.2);
+    background-color: rgba(230, 57, 70, 0.15);
   }
   
   .notificationItem:hover {
-    background-color: rgba(99, 102, 241, 0.1);
+    background-color: rgba(230, 57, 70, 0.08);
   }
   
   .notificationLink:hover {
-    background-color: rgba(99, 102, 241, 0.1);
+    background-color: rgba(230, 57, 70, 0.08);
   }
 }
 
@@ -137,15 +137,14 @@
 .notificationContainer {
   position: relative;
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
+  align-items: center;
 }
 
 .notificationBell {
   position: relative;
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.85);
   cursor: pointer;
   padding: 0.5rem;
   border-radius: 50%;
@@ -153,8 +152,8 @@
 }
 
 .notificationBell:hover {
-  background-color: rgba(99, 102, 241, 0.1);
-  color: var(--primary);
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
 }
 
 .notificationBadge {
@@ -253,7 +252,7 @@
 }
 
 .notificationItem:hover {
-  background-color: rgba(99, 102, 241, 0.05);
+  background-color: rgba(230, 57, 70, 0.05);
 }
 
 .notificationItem:last-child {
@@ -297,7 +296,7 @@
 }
 
 .notificationLink:hover {
-  background-color: rgba(99, 102, 241, 0.05);
+  background-color: rgba(230, 57, 70, 0.05);
 }
 
 /* Chatbot Floating Badge & Pulse Animation */
@@ -312,7 +311,7 @@
   color: white;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 16px rgba(230, 57, 70, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -322,7 +321,7 @@
 
 .chatbotBadge:hover {
   transform: scale(1.05) translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 6px 20px rgba(230, 57, 70, 0.45);
 }
 
 .premiumBadge {
@@ -537,7 +536,7 @@
 .suggestionBtn:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background-color: rgba(99, 102, 241, 0.05);
+  background-color: rgba(230, 57, 70, 0.06);
 }
 
 /* Input Fields & Submit inside Chatbot */

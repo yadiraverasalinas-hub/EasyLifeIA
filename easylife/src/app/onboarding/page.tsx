@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { getAssetPath } from "@/lib/assets";
 import styles from "./onboarding.module.css";
 
 const STEPS = [
@@ -63,6 +65,21 @@ export default function Onboarding() {
         {step < STEPS.length - 1 && (
           <button className={styles.skipBtn} onClick={handleSkip}>Omitir</button>
         )}
+      </div>
+
+      {/* Logo en la parte superior */}
+      <div className={styles.logoRow}>
+        <Image
+          src={getAssetPath("/logo.jpeg")}
+          alt="EasyLife AI"
+          width={40}
+          height={40}
+          className={styles.logoImg}
+          priority
+        />
+        <span className={styles.logoLabel}>
+          EasyLife <span className={styles.logoAI}>AI</span>
+        </span>
       </div>
 
       <div className={styles.slideWrapper}>

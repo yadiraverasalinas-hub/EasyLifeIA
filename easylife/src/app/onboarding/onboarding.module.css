@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  background: linear-gradient(135deg, var(--background) 0%, #fff0f0 100%);
 }
 
 .skipRow {
@@ -67,13 +67,13 @@
   justify-content: center;
   font-size: 4rem;
   margin: 0 auto 2rem;
-  box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 10px 30px rgba(230, 57, 70, 0.25);
 }
 
 .title {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--secondary);
   margin-bottom: 1rem;
   line-height: 1.2;
 }
@@ -95,7 +95,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--border-color);
+  background: var(--border);
   border: none;
   cursor: pointer;
   transition: all 0.3s;
@@ -111,7 +111,7 @@
 }
 
 .nextBtn {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: white;
   border: none;
   padding: 1rem 2.5rem;
@@ -120,13 +120,13 @@
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 15px rgba(230, 57, 70, 0.35);
   margin-bottom: 1rem;
 }
 
 .nextBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 6px 20px rgba(230, 57, 70, 0.45);
 }
 
 .nextBtn:active {
@@ -149,5 +149,39 @@
 }
 
 .loginLink:hover {
-  color: var(--primary-dark);
+  color: var(--primary-hover);
+}
+
+/* Logo en onboarding */
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.logoImg {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(230, 57, 70, 0.2);
+}
+
+.logoLabel {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.logoAI {
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .container {
+    background: linear-gradient(135deg, #121212 0%, #1a0a0a 100%);
+  }
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { RECIPES } from "@/lib/recipes";
+import { getAssetPath } from "@/lib/assets";
 import styles from "./dashboard.module.css";
 
 interface Ingredient {
@@ -201,25 +202,27 @@ export default function DashboardLayout({
     <div className={styles.dashboardContainer}>
       <header className={styles.dashboardHeader}>
         <div className={styles.logoContainer}>
-          <img
-            src="/logo.jpeg"
+          <Image
+            src={getAssetPath("/logo.jpeg")}
             alt="EasyLife AI Logo"
+            width={40}
+            height={40}
             className={styles.logoImage}
+            priority
           />
           <div className={styles.logoText}>
             <span className={styles.logoName}>EasyLife</span>
             <span className={styles.logoTagline}>AI</span>
           </div>
         </div>
-      </header>
-      <main className={styles.mainContent}>
-        {/* Notification Bell */}
+
+        {/* Notification Bell — moved to header */}
         <div className={styles.notificationContainer}>
           <button
             className={styles.notificationBell}
             onClick={() => setShowNotifications(!showNotifications)}
           >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style={{ color: 'rgba(255,255,255,0.9)' }}>
               <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
             </svg>
             {expiringIngredients.length > 0 && (
@@ -271,7 +274,8 @@ export default function DashboardLayout({
             </div>
           )}
         </div>
-
+      </header>
+      <main className={styles.mainContent}>
         {children}
       </main>
 

@@ -42,10 +42,10 @@ export default function Pantry() {
       setIngredients(JSON.parse(saved));
     } else {
       const mockData = [
-        { id: "1", name: "Tomate", quantity: "3", unit: "Unidades", expiry: "2026-06-23" },
-        { id: "2", name: "Huevos", quantity: "6", unit: "Unidades", expiry: "2026-07-01" },
+        { id: "1", name: "Tomate", quantity: "3", unit: "Unidades", expiry: "2026-07-06" },
+        { id: "2", name: "Huevos", quantity: "6", unit: "Unidades", expiry: "2026-07-10" },
         { id: "3", name: "Arroz", quantity: "1", unit: "Kg", expiry: "2026-12-10" },
-        { id: "4", name: "Leche", quantity: "1", unit: "L", expiry: "2026-06-21" },
+        { id: "4", name: "Leche", quantity: "1", unit: "L", expiry: "2026-07-07" },
       ];
       setIngredients(mockData);
       localStorage.setItem("easylife_ingredients", JSON.stringify(mockData));

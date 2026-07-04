@@ -28,6 +28,7 @@ export default function Compras() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isPremium, setIsPremium] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [priceModal, setPriceModal] = useState<{ item: ShoppingItem; inputVal: string } | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("easylife_shopping_list");
@@ -114,45 +115,42 @@ export default function Compras() {
     setEditingId(null);
   };
 
-  const registerExpenseFromItem = (item: ShoppingItem) => {
+  const registerExpenseFromItem = (item: ShoppingItem, priceOverride?: number) => {
     const savedExpenses = localStorage.getItem("easylife_expenses");
     const expensesList = savedExpenses ? JSON.parse(savedExpenses) : [];
     
-    let price = item.price || 0;
-    if (!price) {
-      const input = prompt(`💰 Introduce el precio/costo de "${item.name}" (S/):`, "0");
-      if (input === null) return; // cancelled
-      price = parseFloat(input) || 0;
-    }
-    
+    const price = priceOverride ?? item.price ?? 0;
     const category = item.category || "Otros";
     const validCategories = ["Carnes", "Verduras", "Lácteos", "Granos", "Bebidas", "Snacks", "Limpieza", "Otros"];
     const matchedCategory = validCategories.find(c => c.toLowerCase() === category.toLowerCase()) || "Otros";
     
-    const newExpense = {
-      id: Date.now().toString() + Math.random(),
-      description: `${item.name} (Lista de Compras)`,
-      amount: price,
-      category: matchedCategory,
-      date: new Date().toISOString().split("T")[0],
-    };
-    
-    localStorage.setItem("easylife_expenses", JSON.stringify([newExpense, ...expensesList]));
-    alert(`💰 Gasto registrado: ${item.name} por S/ ${price.toFixed(2)} en la categoría ${matchedCategory}.`);
+    if (price > 0) {
+      const newExpense = {
+        id: Date.now().toString() + Math.random(),
+        description: `${item.name} (Lista de Compras)`,
+        amount: price,
+        category: matchedCategory,
+        date: new Date().toISOString().split("T")[0],
+      };
+      localStorage.setItem("easylife_expenses", JSON.stringify([newExpense, ...expensesList]));
+    }
   };
 
   const toggleItem = (id: string) => {
-    const updated = items.map(i => {
-      if (i.id === id) {
-        const nextChecked = !i.checked;
-        if (nextChecked) {
-          registerExpenseFromItem(i);
-        }
-        return { ...i, checked: nextChecked };
-      }
-      return i;
-    });
-    saveItems(updated);
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    const nextChecked = !item.checked;
+    if (nextChecked && !item.price) {
+      // Show inline price modal instead of native prompt
+      setPriceModal({ item, inputVal: "" });
+      // Mark as checked immediately, expense will be registered from modal
+      const updated = items.map(i => i.id === id ? { ...i, checked: true } : i);
+      saveItems(updated);
+    } else {
+      if (nextChecked) registerExpenseFromItem(item);
+      const updated = items.map(i => i.id === id ? { ...i, checked: nextChecked } : i);
+      saveItems(updated);
+    }
   };
 
   const removeItem = (id: string) => {
@@ -423,6 +421,66 @@ export default function Compras() {
               }}>
                 Activar Premium (Demo)
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Price Modal — replaces native prompt() */}
+      {priceModal && (
+        <div className={styles.modalOverlay} onClick={() => setPriceModal(null)}>
+          <div className={`glass-panel ${styles.premiumModal}`} style={{ maxWidth: 320 }} onClick={e => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3>💰 Registrar gasto</h3>
+              <button onClick={() => setPriceModal(null)}>✕</button>
+            </div>
+            <div className={styles.modalContent}>
+              <p style={{ marginBottom: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                ¿Cuánto costó <strong style={{ color: 'var(--text)' }}>{priceModal.item.name}</strong>?
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+                <span style={{ fontWeight: 700, color: 'var(--secondary)' }}>S/</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  value={priceModal.inputVal}
+                  onChange={e => setPriceModal({ ...priceModal, inputVal: e.target.value })}
+                  autoFocus
+                  style={{
+                    flex: 1, padding: '0.6rem 0.75rem', border: '1px solid var(--border)',
+                    borderRadius: 'var(--radius-sm)', fontSize: '1.1rem', fontWeight: 600,
+                    background: 'var(--background)', color: 'var(--text)'
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      const price = parseFloat(priceModal.inputVal) || 0;
+                      registerExpenseFromItem(priceModal.item, price);
+                      setPriceModal(null);
+                    }
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <button
+                  onClick={() => setPriceModal(null)}
+                  style={{ flex: 1, padding: '0.65rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}
+                >
+                  Omitir
+                </button>
+                <button
+                  className={styles.upgradeBtn}
+                  style={{ flex: 2 }}
+                  onClick={() => {
+                    const price = parseFloat(priceModal.inputVal) || 0;
+                    registerExpenseFromItem(priceModal.item, price);
+                    setPriceModal(null);
+                  }}
+                >
+                  Registrar gasto
+                </button>
+              </div>
             </div>
           </div>
         </div>

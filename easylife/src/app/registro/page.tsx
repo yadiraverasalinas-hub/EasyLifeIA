@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getAssetPath } from "@/lib/assets";
 import styles from "../page.module.css";
 
 export default function Registro() {
@@ -52,7 +53,7 @@ export default function Registro() {
         <div className={styles.loginHeader}>
           <div className={styles.logo}>
             <img
-              src="/logo.jpeg"
+              src={getAssetPath("/logo2.jpg")}
               alt="EasyLife AI Logo"
               className={styles.logoImage}
             />

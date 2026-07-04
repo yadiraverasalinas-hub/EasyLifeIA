@@ -47,7 +47,7 @@ export default function Login() {
 
         <div className={styles.loginHeader}>
           <div className={styles.logo}>
-            <AppLogo className={styles.logoImage} size={56} />
+            <AppLogo className={styles.logoImage} width={120} height={48} />
           </div>
         </div>
 

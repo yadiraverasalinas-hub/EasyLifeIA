@@ -24,16 +24,18 @@ export default function DashboardLayout({
   const [expiringIngredients, setExpiringIngredients] = useState<Ingredient[]>([]);
 
   const [showChat, setShowChat] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
-    { sender: "bot", text: "¡Hola! Soy tu asistente de EasyLife AI. 🤖 ¿En qué te puedo ayudar hoy?" }
+  const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string; isPremium?: boolean }[]>([
+    { sender: "bot", text: "¡Hola! Soy tu asistente de EasyLife AI. 🤖 ¿En qué te puedo ayudar hoy?", isPremium: true }
   ]);
   const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
 
   const suggestions = [
     "¿Qué cocinar hoy? 🍳",
     "Ver mi despensa 📦",
     "¿Cómo va mi presupuesto? 💰",
+    "Recomendaciones inteligentes 🧠",
   ];
 
   useEffect(() => {
@@ -44,6 +46,11 @@ export default function DashboardLayout({
       }
     }
   }, [chatMessages, showChat]);
+
+  useEffect(() => {
+    const premiumStatus = localStorage.getItem("easylife_premium");
+    setIsPremium(premiumStatus === "true");
+  }, []);
 
   const handleSendChatMessage = (text: string) => {
     if (!text.trim()) return;
@@ -194,7 +201,7 @@ export default function DashboardLayout({
     <div className={styles.dashboardContainer}>
       <header className={styles.dashboardHeader}>
         <div className={styles.logoContainer}>
-          <div className={styles.logoIcon}>🥣</div>
+          <img src="/logo.jpeg" alt="EasyLife AI Logo" className={styles.logoImage} />
           <div className={styles.logoText}>
             <span className={styles.logoName}>EasyLife</span>
             <span className={styles.logoTagline}>AI</span>
@@ -278,12 +285,13 @@ export default function DashboardLayout({
       </nav>
 
       {/* Floating Chatbot Widget */}
-      <button 
-        className={styles.chatbotBadge} 
+      <button
+        className={`${styles.chatbotBadge} ${isPremium ? styles.premiumBadge : ""}`}
         onClick={() => setShowChat(!showChat)}
         title="Asistente de IA"
       >
         <span className={styles.chatbotIcon}>🤖</span>
+        {isPremium && <span className={styles.premiumStar}>⭐</span>}
         <span className={styles.chatbotPulse} />
       </button>
 
@@ -294,7 +302,10 @@ export default function DashboardLayout({
             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
               <span style={{ fontSize: "1.25rem" }}>🤖</span>
               <div style={{ textAlign: "left" }}>
-                <h4 style={{ margin: 0, fontSize: "0.95rem" }}>EasyLife AI Assistant</h4>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                  <h4 style={{ margin: 0, fontSize: "0.95rem" }}>EasyLife AI Assistant</h4>
+                  {isPremium && <span className={styles.premiumBadgeSmall}>⭐ Premium</span>}
+                </div>
                 <span className={styles.onlineStatus}>
                   <span className={styles.statusDot} />
                   Online

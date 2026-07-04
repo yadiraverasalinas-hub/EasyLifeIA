@@ -26,12 +26,16 @@ export default function Compras() {
   const [isAdding, setIsAdding] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [isPremium, setIsPremium] = useState(false);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("easylife_shopping_list");
     if (saved) {
       setItems(JSON.parse(saved));
     }
+    const premiumStatus = localStorage.getItem("easylife_premium");
+    setIsPremium(premiumStatus === "true");
   }, []);
 
   const saveItems = (updated: ShoppingItem[]) => {
@@ -160,6 +164,11 @@ export default function Compras() {
   };
 
   const shareToWhatsApp = () => {
+    if (!isPremium) {
+      setShowPremiumModal(true);
+      return;
+    }
+
     const pendingItems = items.filter(i => !i.checked);
     if (pendingItems.length === 0) {
       alert("No hay items pendientes para compartir.");
@@ -389,6 +398,34 @@ export default function Compras() {
             </div>
           )}
         </>
+      )}
+
+      {/* Premium Modal */}
+      {showPremiumModal && (
+        <div className={styles.modalOverlay} onClick={() => setShowPremiumModal(false)}>
+          <div className={`glass-panel ${styles.premiumModal}`} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3>🌟 Funcionalidad Premium</h3>
+              <button onClick={() => setShowPremiumModal(false)}>✕</button>
+            </div>
+            <div className={styles.modalContent}>
+              <p>Compartir tu lista de compras por WhatsApp es una funcionalidad premium.</p>
+              <ul className={styles.premiumFeatures}>
+                <li>✅ Compartir lista por WhatsApp</li>
+                <li>✅ Recomendaciones de IA avanzadas</li>
+                <li>✅ Reportes nutricionales detallados</li>
+                <li>✅ Sin anuncios</li>
+              </ul>
+              <button className={styles.upgradeBtn} onClick={() => {
+                localStorage.setItem("easylife_premium", "true");
+                setIsPremium(true);
+                setShowPremiumModal(false);
+              }}>
+                Activar Premium (Demo)
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

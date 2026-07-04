@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import styles from "../page.module.css";
 
 export default function Registro() {
@@ -52,13 +51,10 @@ export default function Registro() {
 
         <div className={styles.loginHeader}>
           <div className={styles.logo}>
-            <Image
+            <img
               src="/logo.jpeg"
               alt="EasyLife AI Logo"
-              width={56}
-              height={56}
               className={styles.logoImage}
-              priority
             />
             <div className={styles.logoTextGroup}>
               <span className={styles.logoName}>EasyLife</span>

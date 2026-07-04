@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { RECIPES } from "@/lib/recipes";
-import { getAssetPath } from "@/lib/assets";
+import AppLogo from "@/components/AppLogo";
 import styles from "./dashboard.module.css";
 
 interface Ingredient {
@@ -202,14 +202,7 @@ export default function DashboardLayout({
     <div className={styles.dashboardContainer}>
       <header className={styles.dashboardHeader}>
         <div className={styles.logoContainer}>
-          <Image
-            src={getAssetPath("/logo.jpeg")}
-            alt="EasyLife AI Logo"
-            width={40}
-            height={40}
-            className={styles.logoImage}
-            priority
-          />
+          <AppLogo className={styles.logoImage} size={40} />
           <div className={styles.logoText}>
             <span className={styles.logoName}>EasyLife</span>
             <span className={styles.logoTagline}>AI</span>

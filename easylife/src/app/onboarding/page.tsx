@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-import { getAssetPath } from "@/lib/assets";
+import AppLogo from "@/components/AppLogo";
 import styles from "./onboarding.module.css";
 
 const STEPS = [
@@ -69,14 +68,7 @@ export default function Onboarding() {
 
       {/* Logo en la parte superior */}
       <div className={styles.logoRow}>
-        <Image
-          src={getAssetPath("/logo.jpeg")}
-          alt="EasyLife AI"
-          width={40}
-          height={40}
-          className={styles.logoImg}
-          priority
-        />
+        <AppLogo className={styles.logoImg} size={40} />
         <span className={styles.logoLabel}>
           EasyLife <span className={styles.logoAI}>AI</span>
         </span>

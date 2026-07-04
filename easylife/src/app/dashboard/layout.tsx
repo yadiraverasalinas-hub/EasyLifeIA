@@ -200,9 +200,10 @@ export default function DashboardLayout({
 
   return (
     <div className={styles.dashboardContainer}>
+      <div className={styles.statusBarBanner} />
       <header className={styles.dashboardHeader}>
         <div className={styles.logoContainer}>
-          <AppLogo className={styles.logoImage} size={40} />
+          <AppLogo className={styles.logoImage} width={120} height={48} />
         </div>
 
         {/* Notification Bell — moved to header */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Icon from "@/components/Icon";
 import styles from "./presupuesto.module.css";
 
 interface Expense {
@@ -21,12 +22,6 @@ interface CookedRecipe {
 }
 
 const CATEGORIES = ["Carnes", "Verduras", "Lácteos", "Granos", "Bebidas", "Snacks", "Limpieza", "Otros"];
-
-const CATEGORY_ICONS: Record<string, string> = {
-  "Carnes": "🥩", "Verduras": "🥦", "Lácteos": "🥛",
-  "Granos": "🌾", "Bebidas": "🧃", "Snacks": "🍿",
-  "Limpieza": "🧹", "Otros": "🛍️"
-};
 
 export default function Presupuesto() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -92,7 +87,7 @@ export default function Presupuesto() {
   // Current month/week expenses based on period filter
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  
+
   const getPeriodExpenses = () => {
     if (periodFilter === "monthly") {
       const currentMonth = today.toISOString().slice(0, 7);
@@ -105,16 +100,16 @@ export default function Presupuesto() {
       monday.setDate(today.getDate() - diff);
       const sunday = new Date(monday);
       sunday.setDate(monday.getDate() + 6);
-      
+
       return expenses.filter(e => {
         const expDate = new Date(e.date + "T00:00:00");
         return expDate >= monday && expDate <= sunday;
       });
     }
   };
-  
+
   const periodExpenses = getPeriodExpenses();
-  
+
   // Get cooked recipes for the period
   const getPeriodCookedRecipes = () => {
     if (periodFilter === "monthly") {
@@ -128,29 +123,29 @@ export default function Presupuesto() {
       monday.setDate(today.getDate() - diff);
       const sunday = new Date(monday);
       sunday.setDate(monday.getDate() + 6);
-      
+
       return cookedRecipes.filter(r => {
         const recipeDate = new Date(r.date + "T00:00:00");
         return recipeDate >= monday && recipeDate <= sunday;
       });
     }
   };
-  
+
   const periodCookedRecipes = getPeriodCookedRecipes();
-  
+
   // Calculate savings
   const totalCookingCost = periodCookedRecipes.reduce((sum, r) => sum + r.estimatedCost, 0);
   const totalDeliveryCost = periodCookedRecipes.reduce((sum, r) => sum + r.estimatedDeliveryCost, 0);
   const totalSavings = totalDeliveryCost - totalCookingCost;
   const savingsPercentage = totalDeliveryCost > 0 ? (totalSavings / totalDeliveryCost) * 100 : 0;
-  
+
   // Filter expenses for display
   const filteredExpenses = expenses.filter(e => {
     const matchesSearch = e.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === "Todas" || e.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
-  
+
   const totalSpent = periodExpenses.reduce((sum, e) => sum + e.amount, 0);
   const remaining = budget - totalSpent;
   const pct = Math.min((totalSpent / budget) * 100, 100);
@@ -167,7 +162,7 @@ export default function Presupuesto() {
   const formatSoles = (n: number) => `S/ ${n.toFixed(2)}`;
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className={styles.header}>
         <div>
           <h1>Presupuesto</h1>
@@ -177,7 +172,7 @@ export default function Presupuesto() {
         </div>
         <div className={styles.headerActions}>
           <select
-            value={periodFilter}
+            aria-label="Periodo de gastos" value={periodFilter}
             onChange={e => setPeriodFilter(e.target.value as "monthly" | "weekly")}
             className={styles.periodSelect}
           >
@@ -185,28 +180,56 @@ export default function Presupuesto() {
             <option value="weekly">Semanal</option>
           </select>
           <button className={styles.addBtn} onClick={() => setIsAddingExpense(!isAddingExpense)}>
-            {isAddingExpense ? "✕" : "+ Gasto"}
+            {isAddingExpense ? "Cancelar" : "Añadir gasto"}
           </button>
         </div>
       </header>
+
+      {/* Add Expense Form */}
+      {isAddingExpense && (
+        <form className={`glass-panel ${styles.addForm}`} onSubmit={handleAddExpense}>
+          <h3>Nuevo gasto</h3>
+          <div className={styles.formGrid}>
+            <div className={styles.formGroup}>
+              <label htmlFor="expense-description">Descripción</label>
+              <input id="expense-description" autoFocus type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Ej. Pollo del mercado" required />
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="expense-amount">Monto (S/)</label>
+              <input id="expense-amount" type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" required />
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="expense-category">Categoría</label>
+              <select id="expense-category" value={category} onChange={e => setCategory(e.target.value)}>
+                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="expense-date">Fecha</label>
+              <input id="expense-date" type="date" value={date} onChange={e => setDate(e.target.value)} required />
+            </div>
+          </div>
+          <button type="submit" className={styles.saveBtn}>Guardar gasto</button>
+        </form>
+      )}
 
       {/* Search and Filter */}
       <div className={styles.searchFilterRow}>
         <input
           type="search"
-          placeholder="🔍 Buscar gasto..."
+          placeholder="Buscar gasto" aria-label="Buscar gasto"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className={styles.searchInput}
         />
         <select
-          value={categoryFilter}
+          aria-label="Categoría de gastos" value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
           className={styles.filterSelect}
         >
           <option value="Todas">Todas las categorías</option>
           {CATEGORIES.map(cat => (
-            <option key={cat} value={cat}>{CATEGORY_ICONS[cat]} {cat}</option>
+            <option key={cat} value={cat}>{cat}</option>
           ))}
         </select>
       </div>
@@ -223,34 +246,23 @@ export default function Presupuesto() {
                   type="number"
                   value={newBudgetInput}
                   onChange={e => setNewBudgetInput(e.target.value)}
-                  className={styles.budgetInput}
+                  className={styles.budgetInput} aria-label="Presupuesto mensual en soles"
                   placeholder={String(budget)}
                   autoFocus
                   onKeyDown={e => e.key === "Enter" && handleUpdateBudget()}
                 />
-                <button className={styles.confirmBtn} onClick={handleUpdateBudget}>✓</button>
+                <button className={styles.confirmBtn} aria-label="Guardar presupuesto" onClick={handleUpdateBudget}>✓</button>
               </div>
             ) : (
               <div className={styles.budgetEditRow}>
                 <h2 className={styles.budgetAmount}>{formatSoles(budget)}</h2>
-                <button className={styles.editBtn} onClick={() => { setIsEditingBudget(true); setNewBudgetInput(String(budget)); }}>
-                  ✏️
+                <button className={styles.editBtn} aria-label="Editar presupuesto" onClick={() => { setIsEditingBudget(true); setNewBudgetInput(String(budget)); }}>
+                  <Icon name="edit" size={19} />
                 </button>
               </div>
             )}
           </div>
-          <div className={styles.circleProgress}>
-            <svg viewBox="0 0 36 36" className={styles.circleSvg}>
-              <path className={styles.circleTrack} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-              <path
-                className={styles.circleFill}
-                strokeDasharray={`${pct}, 100`}
-                style={{ stroke: progressColor }}
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-              <text x="18" y="20.35" className={styles.circleText}>{Math.round(pct)}%</text>
-            </svg>
-          </div>
+          <p className={styles.budgetUsage}>{Math.round(pct)}% usado</p>
         </div>
 
         <div className={styles.progressBar}>
@@ -274,7 +286,7 @@ export default function Presupuesto() {
 
       {/* Savings Report */}
       <div className={`glass-panel ${styles.savingsCard}`}>
-        <h3>💰 Tu Ahorro</h3>
+        <h3>Ahorro estimado</h3>
         {periodCookedRecipes.length === 0 ? (
           <div className={styles.savingsEmpty}>
             <p>Cocina recetas para empezar a calcular tu ahorro</p>
@@ -303,9 +315,9 @@ export default function Presupuesto() {
             </div>
             <div className={styles.savingsProgress}>
               <div className={styles.savingsProgressBar}>
-                <div 
+                <div
                   className={styles.savingsProgressFill}
-                  style={{ 
+                  style={{
                     width: `${Math.min(savingsPercentage, 100)}%`,
                     backgroundColor: savingsPercentage >= 50 ? "var(--success)" : savingsPercentage >= 20 ? "#f4a261" : "var(--primary)"
                   }}
@@ -319,34 +331,6 @@ export default function Presupuesto() {
         )}
       </div>
 
-      {/* Add Expense Form */}
-      {isAddingExpense && (
-        <form className={`glass-panel ${styles.addForm}`} onSubmit={handleAddExpense}>
-          <h3>Nuevo Gasto</h3>
-          <div className={styles.formGrid}>
-            <div className={styles.formGroup}>
-              <label>Descripción</label>
-              <input type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder="Ej. Pollo del mercado" required />
-            </div>
-            <div className={styles.formGroup}>
-              <label>Monto (S/)</label>
-              <input type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" required />
-            </div>
-            <div className={styles.formGroup}>
-              <label>Categoría</label>
-              <select value={category} onChange={e => setCategory(e.target.value)}>
-                {CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_ICONS[c]} {c}</option>)}
-              </select>
-            </div>
-            <div className={styles.formGroup}>
-              <label>Fecha</label>
-              <input type="date" value={date} onChange={e => setDate(e.target.value)} required />
-            </div>
-          </div>
-          <button type="submit" className={styles.saveBtn}>Guardar Gasto</button>
-        </form>
-      )}
-
       {/* Category breakdown */}
       {Object.keys(byCategory).length > 0 && (
         <div className={`glass-panel ${styles.categoryCard}`}>
@@ -354,7 +338,6 @@ export default function Presupuesto() {
           <div className={styles.categoryList}>
             {Object.entries(byCategory).sort((a, b) => b[1] - a[1]).map(([cat, total]) => (
               <div key={cat} className={styles.categoryItem}>
-                <span className={styles.catIcon}>{CATEGORY_ICONS[cat]}</span>
                 <div className={styles.catBar}>
                   <div className={styles.catLabelRow}>
                     <span className={styles.catName}>{cat}</span>
@@ -373,53 +356,24 @@ export default function Presupuesto() {
         </div>
       )}
 
-      {/* Visual Chart */}
-      {periodExpenses.length > 0 && (
-        <div className={`glass-panel ${styles.chartCard}`}>
-          <h3>Gráfico de Gastos</h3>
-          <div className={styles.chartContainer}>
-            <div className={styles.chartBars}>
-              {Object.entries(byCategory).sort((a, b) => b[1] - a[1]).map(([cat, total], index) => {
-                const maxValue = Math.max(...Object.values(byCategory));
-                const height = (total / maxValue) * 100;
-                return (
-                  <div key={cat} className={styles.chartBarGroup}>
-                    <div 
-                      className={styles.chartBar}
-                      style={{ 
-                        height: `${height}%`,
-                        backgroundColor: `hsl(${220 + index * 30}, 70%, 50%)`
-                      }}
-                    />
-                    <span className={styles.chartBarLabel}>{CATEGORY_ICONS[cat]}</span>
-                    <span className={styles.chartBarValue}>{formatSoles(total)}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Expense list */}
       <div className={styles.listSection}>
-        <h3>Historial de Gastos</h3>
+        <h3>Historial de gastos</h3>
         {filteredExpenses.length === 0 ? (
           <div className={styles.emptyState}>
-            <p style={{ fontSize: "2.5rem" }}>💰</p>
             <p>{expenses.length === 0 ? "No has registrado ningún gasto aún." : "No se encontraron gastos con estos filtros."}</p>
           </div>
         ) : (
           <div className={styles.expenseList}>
             {filteredExpenses.map(exp => (
               <div key={exp.id} className={`glass-panel ${styles.expenseCard}`}>
-                <span className={styles.expIcon}>{CATEGORY_ICONS[exp.category] || "🛍️"}</span>
+
                 <div className={styles.expInfo}>
                   <span className={styles.expDesc}>{exp.description}</span>
                   <span className={styles.expMeta}>{exp.category} · {new Date(exp.date + "T00:00:00").toLocaleDateString()}</span>
                 </div>
                 <span className={styles.expAmount}>{formatSoles(exp.amount)}</span>
-                <button className={styles.expDelete} onClick={() => handleRemove(exp.id)}>✕</button>
+                <button className={styles.expDelete} aria-label={"Eliminar gasto " + exp.description} onClick={() => handleRemove(exp.id)}><Icon name="trash" size={18} /></button>
               </div>
             ))}
           </div>

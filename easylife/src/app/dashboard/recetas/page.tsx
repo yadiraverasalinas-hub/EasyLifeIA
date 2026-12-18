@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { RECIPES, Recipe } from "@/lib/recipes";
+import { getAssetPath } from "@/lib/assets";
+import Icon from "@/components/Icon";
 import styles from "./recetas.module.css";
 
 interface Ingredient {
@@ -12,6 +15,11 @@ interface Ingredient {
   expiry: string;
 }
 
+type RecipePreferences = {
+  maxCookingTime?: number;
+  favoriteCategories?: string[];
+};
+
 export default function Recetas() {
   const [pantryIngredients, setPantryIngredients] = useState<string[]>([]);
   const [filteredRecipes, setFilteredRecipes] = useState<Recipe[]>([]);
@@ -19,7 +27,7 @@ export default function Recetas() {
   const [filterMode, setFilterMode] = useState<"available" | "all" | "quick">("available");
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [userProfile, setUserProfile] = useState<any>(null);
+  const [userProfile, setUserProfile] = useState<{ preferences?: RecipePreferences } | null>(null);
   const [isPremium, setIsPremium] = useState(false);
 
   useEffect(() => {
@@ -46,17 +54,19 @@ export default function Recetas() {
     let result = [...allRecipes];
     
     // Apply user preferences if available
-    if (userProfile) {
+    const preferences = userProfile?.preferences;
+    if (preferences) {
       // Filter by max cooking time
-      if (userProfile.preferences?.maxCookingTime) {
-        result = result.filter(r => r.timeMinutes <= userProfile.preferences.maxCookingTime);
+      const { maxCookingTime, favoriteCategories } = preferences;
+      if (maxCookingTime) {
+        result = result.filter(r => r.timeMinutes <= maxCookingTime);
       }
       
       // Prioritize favorite categories
-      if (userProfile.preferences?.favoriteCategories?.length > 0) {
+      if (favoriteCategories?.length) {
         result = result.sort((a, b) => {
-          const aFav = userProfile.preferences.favoriteCategories.includes(a.category) ? 1 : 0;
-          const bFav = userProfile.preferences.favoriteCategories.includes(b.category) ? 1 : 0;
+          const aFav = favoriteCategories.includes(a.category) ? 1 : 0;
+          const bFav = favoriteCategories.includes(b.category) ? 1 : 0;
           return bFav - aFav;
         });
       }
@@ -97,11 +107,6 @@ export default function Recetas() {
 
   const isFavoriteCategory = (recipe: Recipe) => {
     return userProfile?.preferences?.favoriteCategories?.includes(recipe.category);
-  };
-
-  const isWithinTimeLimit = (recipe: Recipe) => {
-    if (!userProfile?.preferences?.maxCookingTime) return true;
-    return recipe.timeMinutes <= userProfile.preferences.maxCookingTime;
   };
 
   const addMissingToCart = (recipe: Recipe) => {
@@ -149,22 +154,27 @@ export default function Recetas() {
       ri => !pantryIngredients.some(n => n.includes(ri) || ri.includes(n))
     );
     return (
-      <div className="animate-fade-in">
+      <div>
         <button className={styles.backBtn} onClick={() => setSelectedRecipe(null)}>
-          ← Volver
+          ← Volver a recetas
         </button>
-        <div className={`glass-panel ${styles.detailCard}`}>
+        <article>
           <div className={styles.detailHeader}>
-            <span className={styles.bigEmoji}>{selectedRecipe.emoji}</span>
-            <div>
-              <h1>{selectedRecipe.name}</h1>
-              <p className={styles.detailDesc}>{selectedRecipe.description}</p>
-            </div>
+            <h1>{selectedRecipe.name}</h1>
+            <p className={styles.detailDesc}>{selectedRecipe.description}</p>
           </div>
+          <Image
+            className={styles.detailPhoto}
+            src={getAssetPath(`/recetas/${selectedRecipe.id}.webp`)}
+            alt={selectedRecipe.name}
+            width={720}
+            height={480}
+            loading="eager"
+          />
           <div className={styles.detailMeta}>
-            <span>⏱ {selectedRecipe.timeMinutes} min</span>
-            <span>👥 {selectedRecipe.servings} porciones</span>
-            <span>📊 {selectedRecipe.difficulty}</span>
+            <span>{selectedRecipe.timeMinutes} min</span>
+            <span>{selectedRecipe.servings} porciones</span>
+            <span>{selectedRecipe.difficulty}</span>
           </div>
 
           <div className={styles.matchBanner} style={{ "--pct": `${matchPct}%` } as React.CSSProperties}>
@@ -174,15 +184,15 @@ export default function Recetas() {
 
           {missing.length > 0 && (
             <div className={styles.missingBox}>
-              <p>❗ Faltan: <strong>{missing.join(", ")}</strong></p>
+              <p>Faltan: <strong>{missing.join(", ")}</strong></p>
               <button className={styles.cartBtn} onClick={() => addMissingToCart(selectedRecipe)}>
-                + Agregar a Lista de Compras
+                Agregar a la lista de compras
               </button>
             </div>
           )}
 
           <button className={styles.cookBtn} onClick={() => markAsCooked(selectedRecipe)}>
-            🍳 Marcar como cocinada
+            Marcar como cocinada
           </button>
 
           <h3>Ingredientes principales</h3>
@@ -191,7 +201,7 @@ export default function Recetas() {
               const have = pantryIngredients.some(n => n.includes(ri) || ri.includes(n));
               return (
                 <li key={ri} className={have ? styles.ingHave : styles.ingMissing}>
-                  {have ? "✅" : "❌"} {ri}
+                  {ri} <span>{have ? "En despensa" : "Falta"}</span>
                 </li>
               );
             })}
@@ -206,111 +216,80 @@ export default function Recetas() {
 
           {selectedRecipe.tips && (
             <div className={styles.tipBox}>
-              <p>💡 <strong>Tip:</strong> {selectedRecipe.tips}</p>
+              <p><strong>Consejo:</strong> {selectedRecipe.tips}</p>
             </div>
           )}
-        </div>
+        </article>
       </div>
     );
   }
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className={styles.header}>
-        <div>
-          <h1>Recetas</h1>
-          <p className={styles.subtitle}>Basadas en tu despensa</p>
-        </div>
+        <h1>Recetas</h1>
+        <p className={styles.subtitle}>Encuentra qué cocinar con tu despensa.</p>
       </header>
 
-      <div className={styles.searchBar}>
-        <input
-          type="search"
-          placeholder="🔍 Buscar receta..."
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          className={styles.searchInput}
-        />
+      <div className={styles.searchField}>
+        <Icon name="search" size={20} />
+        <input type="search" placeholder="Buscar receta" aria-label="Buscar receta"
+          value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
       </div>
 
-      <div className={styles.filterChips}>
-        <button
-          className={`${styles.chip} ${filterMode === "available" ? styles.chipActive : ""}`}
-          onClick={() => setFilterMode("available")}
-        >
-          Con mis ingredientes
-        </button>
-        <button
-          className={`${styles.chip} ${filterMode === "quick" ? styles.chipActive : ""}`}
-          onClick={() => setFilterMode("quick")}
-        >
-          ⚡ Rápidas (&lt;20 min)
-        </button>
-        <button
-          className={`${styles.chip} ${filterMode === "all" ? styles.chipActive : ""}`}
-          onClick={() => setFilterMode("all")}
-        >
-          Todas
-        </button>
+      <div className={styles.filters} aria-label="Filtros de recetas" role="group">
+        <button type="button" aria-pressed={filterMode === "available"}
+          onClick={() => setFilterMode("available")}>Con mi despensa</button>
+        <button type="button" aria-pressed={filterMode === "quick"}
+          onClick={() => setFilterMode("quick")}>Hasta 20 min</button>
+        <button type="button" aria-pressed={filterMode === "all"}
+          onClick={() => setFilterMode("all")}>Todas</button>
       </div>
 
       {filteredRecipes.length === 0 ? (
         <div className={styles.emptyState}>
-          <p style={{ fontSize: "3rem" }}>🥺</p>
-          <p>No encontramos recetas que coincidan.</p>
-          <p style={{ fontSize: "0.85rem" }}>Intenta agregar más ingredientes a tu despensa.</p>
+          <h2>No hay recetas que coincidan</h2>
+          <p>Prueba con otra búsqueda o revisa los filtros.</p>
         </div>
       ) : (
-        <div className={styles.recipesGrid}>
+        <ul className={styles.recipesList}>
           {filteredRecipes.map(recipe => {
-            const pct = getMatchPercent(recipe);
-            const isLocked = recipe.premium && !isPremium;
+            const match = getMatchCount(recipe);
+            const locked = recipe.premium && !isPremium;
             return (
-              <div
-                key={recipe.id}
-                className={`glass-panel ${styles.recipeCard} ${isLocked ? styles.recipeCardLocked : ""}`}
-                onClick={() => {
-                  if (isLocked) {
-                    alert("Esta receta es exclusiva de Premium. Activa Premium desde tu perfil para acceder a más recetas especiales.");
+              <li key={recipe.id}>
+                <button type="button" className={styles.recipeRow} onClick={event => {
+                  if (locked) {
+                    alert("Esta receta es exclusiva de Premium. Puedes activar el plan desde tu perfil.");
                     return;
                   }
                   setSelectedRecipe(recipe);
-                }}
-              >
-                <div className={styles.cardTop}>
-                  <span className={styles.emoji}>{recipe.emoji}</span>
-                  <div className={styles.badgeGroup}>
-                    <span className={`${styles.diffBadge} ${styles["diff_" + recipe.difficulty.toLowerCase().replace("á","a").replace("é","e").replace("í","i")]}`}>
-                      {recipe.difficulty}
-                    </span>
-                    {recipe.premium && (
-                      <span className={styles.premiumLabel}>⭐ Premium</span>
-                    )}
-                    {isFavoriteCategory(recipe) && (
-                      <span className={styles.favBadge}>⭐ Favorita</span>
-                    )}
-                    {isWithinTimeLimit(recipe) && userProfile?.preferences?.maxCookingTime && (
-                      <span className={styles.timeBadge}>⏱ Tiempo ok</span>
-                    )}
-                  </div>
-                </div>
-                <h3 className={styles.recipeName}>{recipe.name}</h3>
-                <p className={styles.recipeDesc}>{isLocked ? "Receta exclusiva para miembros Premium." : recipe.description}</p>
-                <div className={styles.cardMeta}>
-                  <span>⏱ {recipe.timeMinutes} min</span>
-                  <span>👥 {recipe.servings}</span>
-                </div>
-                <div className={styles.progressBar}>
-                  <div
-                    className={styles.progressFill}
-                    style={{ width: `${pct}%`, backgroundColor: pct >= 70 ? "var(--success)" : pct >= 40 ? "#f4a261" : "var(--primary)" }}
+                  event.currentTarget.closest("main")?.scrollTo(0, 0);
+                }}>
+                  <Image
+                    className={styles.recipePhoto}
+                    src={getAssetPath(`/recetas/${recipe.id}-thumb.webp`)}
+                    alt=""
+                    width={160}
+                    height={160}
                   />
-                </div>
-                <p className={styles.matchLabel}>{pct}% de ingredientes disponibles</p>
-              </div>
+                  <span className={styles.recipeInfo}>
+                    <span className={styles.recipeName}>{recipe.name}</span>
+                    <span className={styles.recipeMeta}>
+                      {recipe.timeMinutes} min · {recipe.difficulty} · {recipe.servings} {recipe.servings === 1 ? "porción" : "porciones"}
+                    </span>
+                    <span className={styles.recipeMatch}>
+                      {match} de {recipe.requiredIngredients.length} ingredientes en casa
+                    </span>
+                    {recipe.premium && <span className={styles.recipeLabel}>Premium</span>}
+                    {!recipe.premium && isFavoriteCategory(recipe) && <span className={styles.recipeLabel}>Favorita</span>}
+                  </span>
+                  <Icon name="chevron" size={18} />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );

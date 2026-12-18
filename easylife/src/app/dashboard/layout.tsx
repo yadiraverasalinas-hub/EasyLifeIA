@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { RECIPES } from "@/lib/recipes";
 import AppLogo from "@/components/AppLogo";
+import Icon, { type IconName } from "@/components/Icon";
 import styles from "./dashboard.module.css";
 
 interface Ingredient {
@@ -15,28 +16,43 @@ interface Ingredient {
   expiry: string;
 }
 
+const navItems: { href: string; label: string; icon: IconName }[] = [
+  { href: "/dashboard", label: "Despensa", icon: "pantry" },
+  { href: "/dashboard/recetas", label: "Recetas", icon: "recipes" },
+  { href: "/dashboard/planificacion", label: "Semana", icon: "calendar" },
+  { href: "/dashboard/compras", label: "Compras", icon: "cart" },
+];
+
+const moreItems: typeof navItems = [
+  { href: "/dashboard/presupuesto", label: "Presupuesto", icon: "wallet" },
+  { href: "/dashboard/perfil", label: "Perfil", icon: "user" },
+];
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [showNotifications, setShowNotifications] = useState(false);
+  const [panel, setPanel] = useState<"alerts" | "chat" | "more" | null>(null);
+  const showNotifications = panel === "alerts";
+  const showChat = panel === "chat";
+  const showMore = panel === "more";
+  const chatRef = useRef<HTMLDialogElement>(null);
   const [expiringIngredients, setExpiringIngredients] = useState<Ingredient[]>([]);
 
-  const [showChat, setShowChat] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string; isPremium?: boolean }[]>([
-    { sender: "bot", text: "¡Hola! Soy tu asistente de EasyLife AI. 🤖 ¿En qué te puedo ayudar hoy?", isPremium: true }
+  const [chatMessages, setChatMessages] = useState<{ sender: "user" | "bot"; text: string }[]>([
+    { sender: "bot", text: "Puedo consultar tu despensa, sugerirte recetas o mostrar cuánto queda de tu presupuesto." }
   ]);
   const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
 
   const suggestions = [
-    "¿Qué cocinar hoy? 🍳",
-    "Ver mi despensa 📦",
-    "¿Cómo va mi presupuesto? 💰",
-    "Recomendaciones inteligentes 🧠",
+    "¿Qué puedo cocinar?",
+    "Ver mi despensa",
+    "Consultar presupuesto",
+    "Analizar mis recetas",
   ];
 
   useEffect(() => {
@@ -54,9 +70,9 @@ export default function DashboardLayout({
   }, []);
 
   const handleSendChatMessage = (text: string) => {
-    if (!text.trim()) return;
+    if (!text.trim() || isTyping) return;
     const userMsg = text.trim();
-    
+
     // Add user message
     const updatedMessages = [...chatMessages, { sender: "user" as const, text: userMsg }];
     setChatMessages(updatedMessages);
@@ -70,36 +86,35 @@ export default function DashboardLayout({
 
       // Read local storage data
       const savedIngredients = localStorage.getItem("easylife_ingredients");
-      const ingredientsList = savedIngredients ? JSON.parse(savedIngredients) : [];
-      const pantryNames = ingredientsList.map((i: any) => i.name.toLowerCase());
+      const ingredientsList: Ingredient[] = savedIngredients ? JSON.parse(savedIngredients) : [];
+      const pantryNames = ingredientsList.map((i) => i.name.toLowerCase());
       const savedExpenses = localStorage.getItem("easylife_expenses");
-      const expensesList = savedExpenses ? JSON.parse(savedExpenses) : [];
+      const expensesList: { amount: number }[] = savedExpenses ? JSON.parse(savedExpenses) : [];
       const savedBudget = localStorage.getItem("easylife_budget");
       const budgetAmount = savedBudget ? Number(savedBudget) : 500;
 
       // Simple keywords matching
       if (query.includes("hola") || query.includes("buenos") || query.includes("tardes") || query.includes("noches") || query.includes("ayuda")) {
-        replyText = "¡Hola! Estoy listo para ayudarte a organizar tus comidas, despensa y presupuesto. ¿Qué deseas hacer hoy? 😊";
-      } 
-      else if (query.includes("despensa") || query.includes("ingredientes") || query.includes("tengo en casa") || query.includes("mi despensa")) {
+        replyText = "¡Hola! Estoy listo para ayudarte a organizar tus comidas, despensa y presupuesto. ¿Qué deseas hacer hoy?";
+      }
+      else if (query.includes("despensa") || query.includes("ingredientes") || query.includes("tengo en casa")) {
         if (ingredientsList.length === 0) {
           replyText = "Tu despensa está vacía en este momento. Puedes ir a la sección 'Despensa' para registrar lo que tienes en casa.";
         } else {
-          const names = ingredientsList.map((i: any) => `${i.name} (${i.quantity} ${i.unit})`).join(", ");
+          const names = ingredientsList.map((i) => `${i.name} (${i.quantity} ${i.unit})`).join(", ");
           replyText = `En tu despensa tienes:\n${names}.`;
         }
-      } 
-      else if (query.includes("cocinar") || query.includes("receta") || query.includes("recomienda") || query.includes("comer") || query.includes("plato")) {
+      }
+      else if (query.includes("cocinar") || (query.includes("receta") && !query.includes("analiza")) || query.includes("recomienda") || query.includes("comer") || query.includes("plato")) {
         const matchingRecipes = RECIPES.filter(recipe => {
-          const pantryNames = ingredientsList.map((i: any) => i.name.toLowerCase());
           return recipe.requiredIngredients.some(req => pantryNames.includes(req));
         });
 
         if (matchingRecipes.length > 0) {
-          const recList = matchingRecipes.slice(0, 3).map(r => `• ${r.emoji} **${r.name}** (${r.timeMinutes} min - ${r.difficulty})`).join("\n");
+          const recList = matchingRecipes.slice(0, 3).map(r => `• ${r.name} (${r.timeMinutes} min - ${r.difficulty})`).join("\n");
           replyText = `Basándome en lo que tienes en la despensa, te recomiendo estas recetas:\n\n${recList}\n\n¿Quieres ver los pasos de alguna en la pestaña Recetas?`;
         } else {
-          const randomRecipes = RECIPES.slice(0, 3).map(r => `• ${r.emoji} **${r.name}** (${r.timeMinutes} min)`).join("\n");
+          const randomRecipes = RECIPES.slice(0, 3).map(r => `• ${r.name} (${r.timeMinutes} min)`).join("\n");
           replyText = `No encontré recetas que coincidan exactamente con tus ingredientes actuales, pero aquí tienes algunas opciones rápidas:\n\n${randomRecipes}`;
         }
       }
@@ -122,25 +137,23 @@ export default function DashboardLayout({
       }
       else if (query.includes("premium") || query.includes("plan premium") || query.includes("suscripción") || query.includes("beneficios")) {
         if (isPremium) {
-          replyText = "¡Ya eres Premium! Disfruta de recetas exclusivas, análisis más inteligentes y acceso prioritario en el asistente. 😊";
+          replyText = "¡Ya eres Premium! Disfruta de recetas exclusivas, análisis más inteligentes y acceso prioritario en el asistente.";
         } else {
           replyText = "EasyLife Premium te ofrece recetas exclusivas, sugerencias más inteligentes y un asistente que te ayuda a ahorrar tiempo y dinero. Activa Premium desde tu perfil para acceder a todo esto.";
         }
       }
       else if (query.includes("presupuesto") || query.includes("gasto") || query.includes("ahorro") || query.includes("dinero") || query.includes("soles") || query.includes("finanzas")) {
-        const totalSpent = expensesList.reduce((sum: number, e: any) => sum + e.amount, 0);
+        const totalSpent = expensesList.reduce((sum, e) => sum + e.amount, 0);
         const remaining = budgetAmount - totalSpent;
-        replyText = `📊 **Estado de tu presupuesto:**\n• Presupuesto mensual: S/ ${budgetAmount.toFixed(2)}\n• Gastado hasta ahora: S/ ${totalSpent.toFixed(2)}\n• Disponible: S/ ${remaining.toFixed(2)}`;
+        replyText = `Estado de tu presupuesto\n• Presupuesto mensual: S/ ${budgetAmount.toFixed(2)}\n• Gastado hasta ahora: S/ ${totalSpent.toFixed(2)}\n• Disponible: S/ ${remaining.toFixed(2)}`;
         if (remaining < 0) {
-          replyText += "\n\n⚠️ ¡Has excedido tu presupuesto mensual! Te sugiero cocinar más en casa para ahorrar.";
+          replyText += "\n\n¡Has excedido tu presupuesto mensual! Te sugiero cocinar más en casa para ahorrar.";
         } else if (remaining < budgetAmount * 0.2) {
-          replyText += "\n\n⚠️ Te queda menos del 20% de tu presupuesto. ¡Ten cuidado con tus compras!";
-        } else {
-          replyText += "\n\nSolución inteligente: Sigue comprando solo lo necesario y regístralo aquí.";
+          replyText += "\n\nTe queda menos del 20% de tu presupuesto. ¡Ten cuidado con tus compras!";
         }
       }
       else if (query.includes("gracias") || query.includes("gracia") || query.includes("buenisimo") || query.includes("genial")) {
-        replyText = "¡De nada! Estoy aquí para hacer tu vida más fácil y saludable. 🥣✨";
+        replyText = "¡De nada! Estoy aquí para hacer tu vida más fácil y saludable.";
       }
 
       setChatMessages(prev => [...prev, { sender: "bot", text: replyText }]);
@@ -154,240 +167,146 @@ export default function DashboardLayout({
       const ingredients: Ingredient[] = JSON.parse(saved);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
+
       const expiring = ingredients.filter(ing => {
         if (!ing.expiry) return false;
         const exp = new Date(ing.expiry + "T00:00:00");
         const diffDays = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
         return diffDays <= 3 && diffDays >= 0;
       });
-      
+
       setExpiringIngredients(expiring);
     }
-  }, [pathname]); // Refresh on route change
+  }, [pathname, showNotifications]);
 
-  const navItems = [
-    {
-      href: "/dashboard",
-      label: "Despensa",
-      icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-        </svg>
-      ),
-    },
-    {
-      href: "/dashboard/recetas",
-      label: "Recetas",
-      icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-8-15.03-8-15.03 0h15.03zM1.02 17h15v2h-15z"/>
-        </svg>
-      ),
-    },
-    {
-      href: "/dashboard/planificacion",
-      label: "Planificación",
-      icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
-        </svg>
-      ),
-    },
-    {
-      href: "/dashboard/compras",
-      label: "Compras",
-      icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 5.9 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 23.37 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
-        </svg>
-      ),
-    },
-    {
-      href: "/dashboard/presupuesto",
-      label: "Presupuesto",
-      icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
-        </svg>
-      ),
-    },
-    {
-      href: "/dashboard/perfil",
-      label: "Perfil",
-      icon: (
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-        </svg>
-      ),
-    },
-  ];
+  useEffect(() => {
+    const dialog = chatRef.current;
+    if (showChat && !dialog?.open) dialog?.showModal();
+    if (!showChat && dialog?.open) dialog.close();
+  }, [showChat]);
+
+  const togglePanel = (next: NonNullable<typeof panel>) => {
+    setPanel(panel === next ? null : next);
+  };
 
   return (
     <div className={styles.dashboardContainer}>
-      <div className={styles.statusBarBanner} />
       <header className={styles.dashboardHeader}>
-        <div className={styles.logoContainer}>
-          <AppLogo className={styles.logoImage} width={220} height={44} />
-        </div>
-
-        {/* Notification Bell — moved to header */}
-        <div className={styles.notificationContainer}>
-          <button
-            className={styles.notificationBell}
-            onClick={() => setShowNotifications(!showNotifications)}
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style={{ color: 'rgba(255,255,255,0.9)' }}>
-              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
-            </svg>
-            {expiringIngredients.length > 0 && (
-              <span className={styles.notificationBadge}>{expiringIngredients.length}</span>
-            )}
+        <Link href="/dashboard" onClick={() => setPanel(null)}><AppLogo /></Link>
+        <div className={styles.headerActions}>
+          <button className={styles.assistantButton} type="button" aria-haspopup="dialog"
+            onClick={() => togglePanel("chat")}>
+            <Icon name="chat" size={19} />
+            <span>Asistente</span>
           </button>
+          <div className={styles.notificationContainer} onKeyDown={event => {
+            if (event.key === "Escape") setPanel(null);
+          }}>
+            <button className={styles.iconButton} type="button"
+              aria-label={expiringIngredients.length ? `Alertas de vencimiento, ${expiringIngredients.length} pendientes` : "Alertas de vencimiento"}
+              aria-expanded={showNotifications} onClick={() => togglePanel("alerts")}>
+              <Icon name="bell" size={21} />
+              {expiringIngredients.length > 0 && <span className={styles.notificationBadge} aria-hidden="true" />}
+            </button>
 
-          {showNotifications && (
-            <div className={styles.notificationDropdown}>
-              <div className={styles.notificationHeader}>
-                <h4>Alertas de Vencimiento</h4>
-                <button onClick={() => setShowNotifications(false)}>✕</button>
-              </div>
-              {expiringIngredients.length === 0 ? (
-                <div className={styles.notificationEmpty}>
-                  <p>✅ No hay ingredientes por vencer</p>
-                </div>
-              ) : (
-                <div className={styles.notificationList}>
-                  {expiringIngredients.map(ing => {
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    const exp = new Date(ing.expiry + "T00:00:00");
-                    const diffDays = Math.ceil((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                    const isExpired = diffDays < 0;
-                    
-                    return (
-                      <div key={ing.id} className={styles.notificationItem}>
-                        <span className={styles.notificationIcon}>{isExpired ? "⛔" : "⚠️"}</span>
-                        <div className={styles.notificationContent}>
-                          <span className={styles.notificationTitle}>{ing.name}</span>
-                          <span className={styles.notificationDate}>
-                            {isExpired 
-                              ? `Venció el ${exp.toLocaleDateString()}`
-                              : diffDays === 0 
-                                ? "Vence hoy" 
-                                : `Vence en ${diffDays} día(s)`
-                            }
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              <Link href="/dashboard" className={styles.notificationLink} onClick={() => setShowNotifications(false)}>
-                Ver despensa →
-              </Link>
-            </div>
-          )}
+            {showNotifications && (
+              <section className={styles.notificationDropdown} aria-label="Alertas de vencimiento">
+                <h2>Próximos vencimientos</h2>
+                {expiringIngredients.length === 0 ? (
+                  <p>No hay ingredientes por vencer en los próximos 3 días.</p>
+                ) : (
+                  <ul className={styles.notificationList}>
+                    {expiringIngredients.map(ing => (
+                      <li key={ing.id}>
+                        <strong>{ing.name}</strong>
+                        <span>{new Date(ing.expiry + "T00:00:00").toLocaleDateString("es-PE", { day: "numeric", month: "short" })}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href="/dashboard" className={styles.panelLink} onClick={() => setPanel(null)}>
+                  Ver despensa <Icon name="chevron" size={16} />
+                </Link>
+              </section>
+            )}
+          </div>
         </div>
       </header>
-      <main className={styles.mainContent}>
-        {children}
-      </main>
 
-      <nav className={styles.bottomNav}>
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`${styles.navItem} ${pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)) ? styles.active : ""}`}
-          >
-            {item.icon}
+      <main className={styles.mainContent} key={pathname}>{children}</main>
+
+      <nav className={styles.bottomNav} aria-label="Navegación principal" onKeyDown={event => {
+        if (event.key === "Escape") setPanel(null);
+      }}>
+        {navItems.map(item => (
+          <Link key={item.href} href={item.href} className={styles.navItem}
+            aria-current={pathname === item.href ? "page" : undefined} onClick={() => setPanel(null)}>
+            <Icon name={item.icon} />
             <span>{item.label}</span>
           </Link>
         ))}
+
+        <button type="button" className={styles.navItem} aria-expanded={showMore}
+          data-current={moreItems.some(item => item.href === pathname) || undefined}
+          onClick={() => togglePanel("more")}>
+          <Icon name="more" />
+          <span>Más</span>
+        </button>
+        {showMore && (
+          <ul className={styles.morePanel}>
+            {moreItems.map(item => (
+              <li key={item.href}>
+                <Link href={item.href} className={styles.panelLink}
+                  aria-current={pathname === item.href ? "page" : undefined} onClick={() => setPanel(null)}>
+                  <Icon name={item.icon} size={20} />
+                  <span>{item.label}</span>
+                  <Icon name="chevron" size={16} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </nav>
 
-      {/* Floating Chatbot Widget */}
-      <button
-        className={`${styles.chatbotBadge} ${isPremium ? styles.premiumBadge : ""}`}
-        onClick={() => setShowChat(!showChat)}
-        title="Asistente de IA"
-      >
-        <span className={styles.chatbotIcon}>🤖</span>
-        {isPremium && <span className={styles.premiumStar}>⭐</span>}
-        <span className={styles.chatbotPulse} />
-      </button>
-
-      {/* Chatbot Drawer */}
-      {showChat && (
-        <div className={`glass-panel ${styles.chatbotDrawer}`}>
-          <div className={styles.chatbotHeader}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <span style={{ fontSize: "1.25rem" }}>🤖</span>
-              <div style={{ textAlign: "left" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                  <h4 style={{ margin: 0, fontSize: "0.95rem" }}>EasyLife AI Assistant</h4>
-                  {isPremium && <span className={styles.premiumBadgeSmall}>⭐ Premium</span>}
-                </div>
-                <span className={styles.onlineStatus}>
-                  <span className={styles.statusDot} />
-                  Online
-                </span>
-              </div>
-            </div>
-            <button className={styles.closeChatBtn} onClick={() => setShowChat(false)}>✕</button>
+      <dialog className={styles.chatbotDrawer} ref={chatRef} aria-labelledby="assistant-title"
+        onClose={() => setPanel(current => current === "chat" ? null : current)}>
+        <div className={styles.chatbotHeader}>
+          <div>
+            <h2 id="assistant-title">Asistente</h2>
+            {isPremium && <p>Premium</p>}
           </div>
-          
-          <div className={styles.chatHistory} id="chatHistoryContainer">
-            {chatMessages.map((msg, idx) => (
-              <div 
-                key={idx} 
-                className={`${styles.chatMessage} ${msg.sender === "user" ? styles.msgUser : styles.msgBot}`}
-              >
-                {msg.text.split("\n").map((line, lIdx) => (
-                  <p key={lIdx} style={{ margin: "0 0 0.25rem 0" }}>{line}</p>
-                ))}
-              </div>
-            ))}
-            {isTyping && (
-              <div className={`${styles.chatMessage} ${styles.msgBot} ${styles.typingIndicator}`}>
-                <span>.</span><span>.</span><span>.</span>
-              </div>
-            )}
-          </div>
-
-          <div className={styles.suggestionsRow}>
-            {suggestions.map((s, idx) => (
-              <button 
-                key={idx} 
-                className={styles.suggestionBtn}
-                onClick={() => handleSendChatMessage(s)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-
-          <form 
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendChatMessage(chatInput);
-            }} 
-            className={styles.chatInputRow}
-          >
-            <input 
-              type="text" 
-              placeholder="Pregúntame algo..." 
-              value={chatInput} 
-              onChange={e => setChatInput(e.target.value)} 
-              className={styles.chatInputField}
-            />
-            <button type="submit" className={styles.chatSendBtn}>
-              ➔
-            </button>
-          </form>
+          <button type="button" className={styles.iconButton} aria-label="Cerrar asistente" onClick={() => setPanel(null)}>
+            <Icon name="close" />
+          </button>
         </div>
-      )}
+
+        <div className={styles.chatHistory} id="chatHistoryContainer" role="log" aria-label="Conversación">
+          {chatMessages.map((msg, idx) => (
+            <p key={idx} className={msg.sender === "user" ? styles.msgUser : styles.msgBot}>{msg.text}</p>
+          ))}
+          {isTyping && <p className={styles.msgBot}>Buscando respuesta…</p>}
+        </div>
+
+        <div className={styles.suggestionsRow}>
+          {suggestions.map(suggestion => (
+            <button key={suggestion} type="button" disabled={isTyping}
+              className={styles.suggestionBtn} onClick={() => handleSendChatMessage(suggestion)}>
+              {suggestion}
+            </button>
+          ))}
+        </div>
+
+        <form className={styles.chatInputRow} onSubmit={event => {
+          event.preventDefault();
+          handleSendChatMessage(chatInput);
+        }}>
+          <input type="text" placeholder="Escribe tu consulta" aria-label="Consulta para el asistente"
+            value={chatInput} onChange={event => setChatInput(event.target.value)} />
+          <button type="submit" aria-label="Enviar consulta" disabled={!chatInput.trim() || isTyping}>
+            <Icon name="send" size={20} />
+          </button>
+        </form>
+      </dialog>
     </div>
   );
 }

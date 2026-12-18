@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Icon from "@/components/Icon";
 import styles from "./pantry.module.css";
 
 interface Ingredient {
@@ -29,12 +30,10 @@ export default function Pantry() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const getTodayString = () => new Date().toISOString().split("T")[0];
-
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("Unidad");
-  const [expiry, setExpiry] = useState(getTodayString());
+  const [expiry, setExpiry] = useState("");
 
   useEffect(() => {
     const saved = localStorage.getItem("easylife_ingredients");
@@ -59,21 +58,21 @@ export default function Pantry() {
 
   const handleAddIngredient = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !quantity) return;
-    const newIngredient: Ingredient = { id: Date.now().toString(), name, quantity, unit, expiry };
+    if (!name.trim() || !quantity) return;
+    const newIngredient: Ingredient = { id: Date.now().toString(), name: name.trim(), quantity, unit, expiry };
     save([...ingredients, newIngredient]);
-    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry(getTodayString());
+    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry("");
     setIsAdding(false);
   };
 
   const handleEditIngredient = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !quantity || !editingId) return;
+    if (!name.trim() || !quantity || !editingId) return;
     const updatedIngredients = ingredients.map(i => 
-      i.id === editingId ? { ...i, name, quantity, unit, expiry } : i
+      i.id === editingId ? { ...i, name: name.trim(), quantity, unit, expiry } : i
     );
     save(updatedIngredients);
-    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry(getTodayString());
+    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry("");
     setIsEditing(false);
     setEditingId(null);
   };
@@ -89,7 +88,7 @@ export default function Pantry() {
   };
 
   const cancelEdit = () => {
-    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry(getTodayString());
+    setName(""); setQuantity(""); setUnit("Unidad"); setExpiry("");
     setIsEditing(false);
     setEditingId(null);
   };
@@ -97,7 +96,7 @@ export default function Pantry() {
   const removeIngredient = (id: string) => save(ingredients.filter(i => i.id !== id));
 
   const filtered = ingredients.filter(i =>
-    i.name.toLowerCase().includes(searchQuery.toLowerCase())
+    i.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
   // Group by expiry alerts
@@ -105,145 +104,135 @@ export default function Pantry() {
   const soonItems = filtered.filter(i => getExpiryStatus(i.expiry) === "soon");
   const okItems = filtered.filter(i => !["expired", "soon"].includes(getExpiryStatus(i.expiry)));
 
-  const IngredientCard = ({ ing }: { ing: Ingredient }) => {
-    const status = getExpiryStatus(ing.expiry);
-    return (
-      <div key={ing.id} className={`glass-panel ${styles.ingredientCard} ${styles["expiry_" + status]}`}>
-        <div className={styles.ingEmoji}>
-          {status === "expired" ? "⛔" : status === "soon" ? "⚠️" : "✅"}
-        </div>
-        <div className={styles.ingInfo}>
-          <h4>{ing.name}</h4>
-          <span className={styles.ingQty}>{ing.quantity} {ing.unit}</span>
-          {ing.expiry && (
-            <span className={`${styles.ingExpiry} ${styles["expiryText_" + status]}`}>
-              {status === "expired"
-                ? `Venció: ${new Date(ing.expiry + "T00:00:00").toLocaleDateString()}`
-                : status === "soon"
-                  ? `⚠️ Vence pronto: ${new Date(ing.expiry + "T00:00:00").toLocaleDateString()}`
-                  : `Vence: ${new Date(ing.expiry + "T00:00:00").toLocaleDateString()}`}
-            </span>
-          )}
-        </div>
-        <div className={styles.cardActions}>
-          <button className={styles.editBtn} onClick={() => startEdit(ing)} title="Editar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-            </svg>
-          </button>
-          <button className={styles.deleteBtn} onClick={() => removeIngredient(ing.id)} title="Eliminar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 19C6 20.1 6.9 21 8 21H16C17.1 21 18 20.1 18 19V7H6V19ZM19 4H15.5L14.5 3H9.5L8.5 4H5V6H19V4Z"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-    );
-  };
+  const groups = [
+    { title: "Por vencer", items: soonItems },
+    { title: "Vencidos", items: expiredItems },
+    { title: "Disponibles", items: okItems },
+  ];
+  const formOpen = isAdding || isEditing;
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className={styles.header}>
         <div>
-          <h1>Mi Despensa</h1>
-          <p className={styles.subtitle}>{ingredients.length} ingrediente(s) en casa</p>
+          <h1>Mi despensa</h1>
+          <p className={styles.subtitle}>
+            {ingredients.length} {ingredients.length === 1 ? "ingrediente" : "ingredientes"} en casa
+          </p>
         </div>
-        <button className={styles.addBtn} onClick={() => {
-          if (isEditing) {
-            cancelEdit();
-          } else {
-            setIsAdding(!isAdding);
-          }
-        }}>
-          {isEditing ? "✕ Cancelar Edición" : isAdding ? "✕ Cancelar" : "+ Agregar"}
+        <button className={formOpen ? styles.cancelBtn : styles.addBtn} type="button"
+          aria-expanded={formOpen} onClick={() => {
+            if (isEditing) {
+              cancelEdit();
+            } else {
+              setIsAdding(!isAdding);
+            }
+          }}>
+          <Icon name={formOpen ? "close" : "plus"} size={18} />
+          {formOpen ? "Cancelar" : "Agregar"}
         </button>
       </header>
 
-      {/* Alertas de vencimiento */}
-      {(expiredItems.length > 0 || soonItems.length > 0) && !isAdding && (
-        <div className={styles.alertBanner}>
-          {expiredItems.length > 0 && (
-            <p>⛔ <strong>{expiredItems.length}</strong> ingrediente(s) vencido(s): {expiredItems.map(i => i.name).join(", ")}</p>
-          )}
-          {soonItems.length > 0 && (
-            <p>⚠️ <strong>{soonItems.length}</strong> vence(n) pronto: {soonItems.map(i => i.name).join(", ")}</p>
-          )}
-        </div>
-      )}
-
-      {(isAdding || isEditing) && (
-        <form className={`glass-panel ${styles.addForm}`} onSubmit={isEditing ? handleEditIngredient : handleAddIngredient}>
-          <h3>{isEditing ? "Editar Ingrediente" : "Nuevo Ingrediente"}</h3>
+      {formOpen && (
+        <form className={styles.addForm} onSubmit={isEditing ? handleEditIngredient : handleAddIngredient}>
+          <h2>{isEditing ? "Editar ingrediente" : "Nuevo ingrediente"}</h2>
+          <label className={styles.inputGroup}>
+            Nombre
+            <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Ej. pollo" required autoFocus />
+          </label>
           <div className={styles.inputRow}>
-            <div className={styles.inputGroup}>
-              <label>Nombre</label>
-              <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Ej. Pollo" required autoFocus />
-            </div>
-          </div>
-          <div className={styles.inputRow}>
-            <div className={styles.inputGroup}>
-              <label>Cantidad</label>
+            <label className={styles.inputGroup}>
+              Cantidad
               <input type="number" min="0.1" step="any" value={quantity} onChange={e => setQuantity(e.target.value)} placeholder="Ej. 1" required />
-            </div>
-            <div className={styles.inputGroup}>
-              <label>Unidad</label>
+            </label>
+            <label className={styles.inputGroup}>
+              Unidad
               <select value={unit} onChange={e => setUnit(e.target.value)}>
-                <option>Unidad</option><option>Kg</option><option>g</option><option>L</option><option>ml</option>
+                <option>Unidad</option><option>Unidades</option><option>Kg</option><option>g</option><option>L</option><option>ml</option>
               </select>
-            </div>
+            </label>
           </div>
-          <div className={styles.inputRow}>
-            <div className={styles.inputGroup}>
-              <label>Vencimiento (Opcional)</label>
-              <input type="date" value={expiry} onChange={e => setExpiry(e.target.value)} />
-            </div>
-          </div>
+          <label className={styles.inputGroup}>
+            Vencimiento (opcional)
+            <input type="date" value={expiry} onChange={e => setExpiry(e.target.value)} />
+          </label>
           <button type="submit" className={styles.saveBtn}>
-            {isEditing ? "Actualizar Ingrediente" : "Guardar Ingrediente"}
+            {isEditing ? "Guardar cambios" : "Guardar ingrediente"}
           </button>
         </form>
       )}
 
-      {/* Search */}
-      {!isAdding && ingredients.length > 0 && (
-        <input
-          type="search"
-          className={styles.searchInput}
-          placeholder="🔍 Buscar ingrediente..."
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-        />
+      {!formOpen && ingredients.length > 0 && (
+        <div className={styles.searchField}>
+          <Icon name="search" size={20} />
+          <input type="search" placeholder="Buscar ingrediente" aria-label="Buscar ingrediente"
+            value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+        </div>
       )}
 
-      <div className={styles.listContainer}>
-        {filtered.length === 0 ? (
-          <div className={styles.emptyState}>
-            <p>{searchQuery ? "No encontramos ese ingrediente." : "Tu despensa está vacía."}</p>
-            <p style={{ fontSize: "0.85rem" }}>Agrega ingredientes para recibir recomendaciones.</p>
-          </div>
-        ) : (
-          <>
-            {expiredItems.length > 0 && (
-              <div className={styles.groupSection}>
-                <p className={styles.groupLabel}>⛔ Vencidos</p>
-                {expiredItems.map(ing => <IngredientCard key={ing.id} ing={ing} />)}
-              </div>
-            )}
-            {soonItems.length > 0 && (
-              <div className={styles.groupSection}>
-                <p className={styles.groupLabel}>⚠️ Por vencer</p>
-                {soonItems.map(ing => <IngredientCard key={ing.id} ing={ing} />)}
-              </div>
-            )}
-            {okItems.length > 0 && (
-              <div className={styles.groupSection}>
-                {(expiredItems.length > 0 || soonItems.length > 0) && <p className={styles.groupLabel}>✅ En buen estado</p>}
-                {okItems.map(ing => <IngredientCard key={ing.id} ing={ing} />)}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      {!formOpen && !searchQuery && (expiredItems.length > 0 || soonItems.length > 0) && (
+        <div className={styles.alertBanner}>
+          <Icon name="alert" size={20} />
+          <p>
+            <strong>Revisa los vencimientos</strong>
+            <span>
+              {[
+                soonItems.length > 0 && `${soonItems.length} por vencer`,
+                expiredItems.length > 0 && `${expiredItems.length} ${expiredItems.length === 1 ? "vencido" : "vencidos"}`,
+              ].filter(Boolean).join(" · ")}
+            </span>
+          </p>
+        </div>
+      )}
+
+      {filtered.length === 0 ? (
+        !formOpen && <div className={styles.emptyState}>
+          <h2>{searchQuery ? "No hay coincidencias" : "Tu despensa está vacía"}</h2>
+          <p>{searchQuery ? "Prueba con otro nombre." : "Agrega lo que tienes en casa para llevar el registro."}</p>
+        </div>
+      ) : (
+        <div className={styles.listContainer}>
+          {groups.filter(group => group.items.length > 0).map(group => (
+            <section key={group.title} className={styles.groupSection}>
+              <h2>{group.title} <span>{group.items.length}</span></h2>
+              <ul>
+                {group.items.map(ing => {
+                  const status = getExpiryStatus(ing.expiry);
+                  const date = ing.expiry && new Date(ing.expiry + "T00:00:00").toLocaleDateString("es-PE", {
+                    day: "numeric", month: "short", year: "numeric",
+                  });
+
+                  return (
+                    <li key={ing.id} className={styles.ingredientRow}>
+                      <span className={styles.ingredientInitial} data-status={status} aria-hidden="true">
+                        {ing.name.trim().charAt(0).toLocaleUpperCase("es")}
+                      </span>
+                      <div className={styles.ingInfo}>
+                        <strong>{ing.name}</strong>
+                        <p>
+                          {ing.quantity} {ing.unit}
+                          {date && <>
+                            <span aria-hidden="true"> · </span>
+                            <span data-status={status}>{status === "expired" ? "Venció el" : "Vence el"} {date}</span>
+                          </>}
+                        </p>
+                      </div>
+                      <div className={styles.cardActions}>
+                        <button type="button" onClick={() => startEdit(ing)} aria-label={`Editar ${ing.name}`}>
+                          <Icon name="edit" size={19} />
+                        </button>
+                        <button type="button" onClick={() => removeIngredient(ing.id)} aria-label={`Eliminar ${ing.name}`}>
+                          <Icon name="trash" size={19} />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

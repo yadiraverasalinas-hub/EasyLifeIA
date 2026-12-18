@@ -48,87 +48,78 @@ export default function Registro() {
 
   return (
     <main className={styles.loginContainer}>
-      <div className="animate-fade-in" style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <header className={styles.loginHeader}><AppLogo /></header>
+      <form className={styles.formCard} onSubmit={handleRegister}>
+        <div className={styles.formTitle}>
+          <h1>Crear una cuenta</h1>
+          <p>Usa tu correo electrónico y una contraseña de al menos 8 caracteres.</p>
+        </div>
+        {error && <p className={styles.error} role="alert">{error}</p>}
 
-        <div className={styles.loginHeader}>
-          <div className={styles.logo}>
-            <AppLogo className={styles.logoImage} width={120} height={48} />
-          </div>
+        <div className={styles.inputGroup}>
+          <label htmlFor="name">Nombre completo</label>
+          <input
+            type="text"
+            id="name"
+            autoComplete="name"
+            className={styles.input}
+            placeholder="Tu nombre"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            required
+          />
         </div>
 
-        <p className={styles.subtitle}>Crea tu cuenta y empieza a cocinar</p>
+        <div className={styles.inputGroup}>
+          <label htmlFor="email">Correo electrónico</label>
+          <input
+            type="email"
+            id="email"
+            autoComplete="email"
+            className={styles.input}
+            placeholder="tu@correo.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-        <form className={`glass-panel ${styles.formCard}`} onSubmit={handleRegister}>
-          <h2>Crear Cuenta</h2>
-          <p style={{ marginBottom: "2rem", color: "var(--text-muted)", fontSize: "0.9rem" }}>Únete a EasyLife AI hoy</p>
+        <div className={styles.inputGroup}>
+          <label htmlFor="password">Contraseña</label>
+          <input
+            type="password"
+            id="password"
+            autoComplete="new-password"
+            className={styles.input}
+            placeholder="Mínimo 8 caracteres"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-          {error && (
-            <div style={{ color: "var(--error)", background: "var(--primary-light)", padding: "0.75rem", borderRadius: "8px", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-              {error}
-            </div>
-          )}
+        <div className={styles.inputGroup}>
+          <label htmlFor="confirm">Confirmar contraseña</label>
+          <input
+            type="password"
+            id="confirm"
+            autoComplete="new-password"
+            className={styles.input}
+            placeholder="Repite tu contraseña"
+            value={confirm}
+            onChange={e => setConfirm(e.target.value)}
+            required
+          />
+        </div>
 
-          <div className={styles.inputGroup}>
-            <label htmlFor="name">Nombre completo</label>
-            <input
-              type="text"
-              id="name"
-              className={styles.input}
-              placeholder="Tu nombre"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              required
-            />
-          </div>
+        <button type="submit" className={styles.submitBtn}>
+          Registrarme
+        </button>
 
-          <div className={styles.inputGroup}>
-            <label htmlFor="email">Correo electrónico</label>
-            <input
-              type="email"
-              id="email"
-              className={styles.input}
-              placeholder="tu@correo.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
-              id="password"
-              className={styles.input}
-              placeholder="Mínimo 8 caracteres"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label htmlFor="confirm">Confirmar contraseña</label>
-            <input
-              type="password"
-              id="confirm"
-              className={styles.input}
-              placeholder="Repite tu contraseña"
-              value={confirm}
-              onChange={e => setConfirm(e.target.value)}
-              required
-            />
-          </div>
-
-          <button type="submit" className={styles.submitBtn} style={{ marginTop: "0.5rem" }}>
-            Registrarme
-          </button>
-
-          <p className={styles.registerLink}>
-            ¿Ya tienes una cuenta? <Link href="/">Inicia sesión</Link>
-          </p>
-        </form>
-      </div>
+        <p className={styles.registerLink}>
+          ¿Ya tienes una cuenta? <Link href="/">Inicia sesión</Link>
+        </p>
+      </form>
     </main>
   );
 }

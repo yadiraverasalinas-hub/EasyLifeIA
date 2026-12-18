@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { RECIPES, Recipe } from "@/lib/recipes";
+import Icon from "@/components/Icon";
 import styles from "./planificacion.module.css";
 
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -94,21 +95,14 @@ export default function Planificacion() {
     alert(`✅ Se agregaron ${newItems.length} ingrediente(s) a tu lista de compras.`);
   };
 
-  const mealColors: Record<MealTime, string> = {
-    "Desayuno": "#fff3e0",
-    "Almuerzo": "#e8f5e9",
-    "Cena": "#e8eaf6",
-  };
-
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className={styles.header}>
         <div>
-          <h1>Plan Semanal</h1>
-          <p className={styles.subtitle}>Organiza tus comidas de la semana</p>
+          <h1>Plan semanal</h1>
         </div>
         <button className={styles.shoppingBtn} onClick={generateShoppingList}>
-          🛒 Generar lista
+          Generar lista
         </button>
       </header>
 
@@ -125,26 +119,23 @@ export default function Planificacion() {
                 const recipeId = plan[day]?.[meal];
                 const recipe = getRecipe(recipeId);
                 return (
-                  <div
-                    key={meal}
-                    className={styles.mealSlot}
-                    style={{ backgroundColor: recipe ? mealColors[meal] : undefined }}
-                    onClick={() => {
-                      if (!recipe) setSelectedCell({ day, meal });
-                    }}
-                  >
+                  <div key={meal} className={styles.mealSlot}>
                     <span className={styles.mealLabel}>{meal}</span>
                     {recipe ? (
                       <div className={styles.assignedRecipe}>
-                        <span className={styles.recipeEmoji}>{recipe.emoji}</span>
                         <span className={styles.recipeName}>{recipe.name}</span>
-                        <button
-                          className={styles.removeBtn}
-                          onClick={e => { e.stopPropagation(); clearCell(day, meal); }}
-                        >✕</button>
+                        <button type="button" className={styles.removeBtn}
+                          aria-label={"Quitar " + recipe.name + " del " + meal.toLowerCase() + " del " + day.toLowerCase()}
+                          onClick={() => clearCell(day, meal)}>
+                          <Icon name="close" size={17} />
+                        </button>
                       </div>
                     ) : (
-                      <span className={styles.addSlot}>+ Agregar</span>
+                      <button type="button" className={styles.addSlot}
+                        aria-label={"Agregar receta para " + meal.toLowerCase() + " del " + day.toLowerCase()}
+                        onClick={() => setSelectedCell({ day, meal })}>
+                        <Icon name="plus" size={16} /> Agregar
+                      </button>
                     )}
                   </div>
                 );
@@ -161,11 +152,11 @@ export default function Planificacion() {
             <div className={styles.modalHeader}>
               <h3>Elegir receta</h3>
               <p className={styles.modalSub}>{selectedCell.day} · {selectedCell.meal}</p>
-              <button className={styles.closeBtn} onClick={() => setSelectedCell(null)}>✕</button>
+              <button className={styles.closeBtn} aria-label="Cerrar selector de recetas" onClick={() => setSelectedCell(null)}>✕</button>
             </div>
             <input
               type="search"
-              placeholder="🔍 Buscar..."
+              placeholder="Buscar receta" aria-label="Buscar receta"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className={styles.searchInput}
@@ -178,7 +169,6 @@ export default function Planificacion() {
                   className={styles.recipePickerItem}
                   onClick={() => assignRecipe(recipe)}
                 >
-                  <span className={styles.pickerEmoji}>{recipe.emoji}</span>
                   <div className={styles.pickerInfo}>
                     <span className={styles.pickerName}>{recipe.name}</span>
                     <span className={styles.pickerMeta}>{recipe.timeMinutes} min · {recipe.difficulty}</span>

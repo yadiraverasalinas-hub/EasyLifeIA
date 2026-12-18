@@ -1,117 +1,111 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 :root {
-  /* Color Palette - EasyLife AI */
-  --primary: #e63946;
-  --primary-hover: #d62828;
-  --primary-light: #f8adad;
-  --secondary: #1d3557;
-  --background: #f8f9fa;
-  --surface: #ffffff;
-  --text: #333333;
-  --text-muted: #6c757d;
-  --border: #e9ecef;
-  --error: #e63946;
-  --success: #2a9d8f;
-
-  /* Shadows */
-  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
-  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
-
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  color-scheme: light;
+  --primary: #b32837;
+  --primary-hover: #991f2d;
+  --primary-light: #faebed;
+  --on-primary: #fff;
+  --secondary: #7f2d36;
+  --background: #faf7f4;
+  --canvas: #eee7e3;
+  --surface: #fff;
+  --text: #292424;
+  --text-muted: #635856;
+  --border: #e5dad6;
+  --control-border: #ad9995;
+  --error: #94392b;
+  --success: #2f6149;
+  --warning: #7a491c;
+  --warning-surface: #f8efe1;
+  --danger-surface: #f8ebe6;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
   --radius-full: 9999px;
-  
-  /* Transitions */
-  --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #121212;
-    --surface: #1e1e1e;
-    --text: #f8f9fa;
-    --text-muted: #adb5bd;
-    --border: #2b2b2b;
-    --shadow-sm: 0 2px 4px rgba(0,0,0,0.2);
-    --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+    color-scheme: dark;
+    --primary: #ff9aa5;
+    --primary-hover: #ffb4bd;
+    --primary-light: #45272d;
+    --on-primary: #3c161d;
+    --secondary: #f2bac2;
+    --background: #221b1c;
+    --canvas: #171213;
+    --surface: #2b2224;
+    --text: #f8efef;
+    --text-muted: #cbbdbd;
+    --border: #4d3f40;
+    --control-border: #9d8183;
+    --error: #ffae9f;
+    --success: #a7d9b8;
+    --warning: #f3c991;
+    --warning-surface: #3b2e21;
+    --danger-surface: #3e2d29;
   }
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
-html,
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  background-color: var(--background);
+body, h1, h2, h3, h4, p, ul, ol { margin: 0; }
+
+html {
+  background: var(--canvas);
   color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-  transition: var(--transition);
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+button { color: inherit; cursor: pointer; border: 0; transition: var(--transition); }
+button:disabled { cursor: default; }
+input, select, textarea { color: var(--text); }
+::placeholder { color: var(--text-muted); opacity: 1; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-button {
-  cursor: pointer;
-  border: none;
-  font-family: inherit;
-  transition: var(--transition);
-}
+h1, h2, h3, h4 { font-weight: 650; line-height: 1.2; }
+h1 { font-size: 1.75rem; letter-spacing: -0.035em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.0625rem; }
 
-input, select, textarea {
-  font-family: inherit;
-}
-
-/* Base Utility Classes */
 .container {
   width: 100%;
-  max-width: 480px; /* Mobile first approach for the MVP */
+  max-width: 480px;
   margin: 0 auto;
   padding: 0 20px;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
-/* Glassmorphism Surface */
 .glass-panel {
   background: var(--surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
 }
 
-/* Headings */
-h1, h2, h3, h4, h5, h6 {
-  font-weight: 600;
-  line-height: 1.2;
-  margin-bottom: 0.5rem;
+.app-logo {
+  display: block;
+  width: 174px;
+  max-width: 100%;
+  height: auto;
 }
 
-h1 { font-size: 2rem; }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.25rem; }
-
-/* Micro-animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

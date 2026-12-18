@@ -1,10 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EasyLife AI",
-  description: "Tu asistente culinario personal. Planea, cocina y ahorra.",
+  title: "EasylifeIA",
+  description: "Despensa, recetas, plan semanal y lista de compras.",
 };
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,

@@ -36,72 +36,57 @@ export default function Login() {
 
     // Simulamos un inicio de sesión exitoso y guardamos en localStorage
     localStorage.setItem("easylife_user", JSON.stringify({ email }));
-    
+
     // Redirigir al dashboard / despensa
     router.push("/dashboard");
   };
 
   return (
     <main className={styles.loginContainer}>
-      <div className="animate-fade-in" style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <header className={styles.loginHeader}><AppLogo /></header>
+      <form className={styles.formCard} onSubmit={handleLogin}>
+        <div className={styles.formTitle}>
+          <h1>Iniciar sesión</h1>
+          <p>Entra para consultar tu despensa y tu plan semanal.</p>
+        </div>
+        {error && <p className={styles.error} role="alert">{error}</p>}
 
-        <div className={styles.loginHeader}>
-          <div className={styles.logo}>
-            <AppLogo className={styles.logoImage} width={120} height={48} />
-          </div>
+        <div className={styles.inputGroup}>
+          <label htmlFor="email">Correo electrónico</label>
+          <input
+            type="email"
+            id="email"
+            autoComplete="email"
+            className={styles.input}
+            placeholder="tu@correo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
 
-        <p className={styles.subtitle}>Tu asistente culinario personal</p>
+        <div className={styles.inputGroup}>
+          <label htmlFor="password">Contraseña</label>
+          <input
+            type="password"
+            id="password"
+            autoComplete="current-password"
+            className={styles.input}
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
 
-        <form className={`glass-panel ${styles.formCard}`} onSubmit={handleLogin}>
-          <h2>Iniciar Sesión</h2>
-          <p style={{ marginBottom: "2rem", color: "var(--text-muted)", fontSize: "0.9rem" }}>Ingresa tus credenciales para continuar</p>
-          
-          {error && (
-            <div style={{ color: "var(--error)", background: "var(--primary-light)", padding: "0.75rem", borderRadius: "8px", marginBottom: "1.5rem", fontSize: "0.9rem" }}>
-              {error}
-            </div>
-          )}
+        <button type="submit" className={styles.submitBtn}>
+          Ingresar
+        </button>
 
-          <div className={styles.inputGroup}>
-            <label htmlFor="email">Correo electrónico</label>
-            <input 
-              type="email" 
-              id="email"
-              className={styles.input}
-              placeholder="tu@correo.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label htmlFor="password">Contraseña</label>
-            <input 
-              type="password" 
-              id="password"
-              className={styles.input}
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <Link href="#" className={styles.forgotPassword}>
-            ¿Olvidaste tu contraseña?
-          </Link>
-
-          <button type="submit" className={styles.submitBtn}>
-            Ingresar
-          </button>
-
-          <p className={styles.registerLink}>
-            ¿No tienes una cuenta? <Link href="/registro">Regístrate</Link>
-          </p>
-        </form>
-      </div>
+        <p className={styles.registerLink}>
+          ¿No tienes una cuenta? <Link href="/registro">Regístrate</Link>
+        </p>
+      </form>
     </main>
   );
 }

@@ -1,21 +1,17 @@
 .header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.25rem;
-  gap: 0.5rem;
-}
-
-.subtitle {
-  color: var(--text-muted);
-  font-size: 0.9rem;
 }
 
 .shoppingBtn {
-  background-color: var(--secondary);
-  color: white;
+  background-color: var(--primary);
+  color: var(--on-primary);
   padding: 0.5rem 0.875rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
@@ -23,27 +19,24 @@
 }
 
 .shoppingBtn:hover {
-  background-color: #152740;
-  transform: translateY(-1px);
+  background-color: var(--primary-hover);
 }
 
 .weekGrid {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
+  display: grid;
+  gap: 20px;
 }
 
 .dayCard {
   padding: 0;
-  overflow: hidden;
 }
 
 .dayHeader {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 0.625rem 1rem;
-  background-color: var(--background);
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--primary-light);
   border-bottom: 1px solid var(--border);
 }
 
@@ -54,17 +47,13 @@
 }
 
 .todayBadge {
-  background-color: var(--primary);
-  color: white;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-full);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .today {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-light), var(--shadow-md);
 }
 
 .mealsColumn {
@@ -75,10 +64,8 @@
 .mealSlot {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 1rem;
-  cursor: pointer;
-  transition: var(--transition);
+  gap: 12px;
+  padding-inline: 12px;
   border-top: 1px solid var(--border);
 }
 
@@ -86,29 +73,23 @@
   border-top: none;
 }
 
-.mealSlot:hover {
-  background-color: rgba(230, 57, 70, 0.04);
-}
-
 .mealLabel {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  width: 60px;
+  width: 65px;
   flex-shrink: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
 }
 
 .addSlot {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  opacity: 0.6;
-}
-
-.mealSlot:hover .addSlot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding-inline: 4px;
+  background: transparent;
   color: var(--primary);
-  opacity: 1;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .assignedRecipe {
@@ -116,10 +97,6 @@
   align-items: center;
   gap: 0.5rem;
   flex: 1;
-}
-
-.recipeEmoji {
-  font-size: 1.2rem;
 }
 
 .recipeName {
@@ -130,22 +107,18 @@
 }
 
 .removeBtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.75rem;
-  padding: 0.25rem 0.4rem;
-  border-radius: 50%;
-  opacity: 0;
-  transition: var(--transition);
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
 
-.mealSlot:hover .removeBtn {
-  opacity: 1;
-}
-
 .removeBtn:hover {
-  background-color: #ffe0e0;
+  background: var(--danger-surface);
   color: var(--error);
 }
 
@@ -224,7 +197,6 @@
 }
 
 .searchInput:focus {
-  outline: none;
   border-color: var(--primary);
 }
 
@@ -251,13 +223,7 @@
 }
 
 .recipePickerItem:hover {
-  background-color: rgba(230, 57, 70, 0.05);
-  border-radius: var(--radius-sm);
-}
-
-.pickerEmoji {
-  font-size: 1.75rem;
-  flex-shrink: 0;
+  background: var(--primary-light);
 }
 
 .pickerInfo {
@@ -293,3 +259,8 @@
     color: #ff8a95;
   }
 }
+
+.shoppingBtn { min-height: 44px; }
+.closeBtn { width: 44px; height: 44px; border-radius: var(--radius-sm); top: 8px; }
+.searchInput { min-height: 46px; font-size: 1rem; border-radius: var(--radius-sm); border-color: var(--control-border); }
+.modal { max-height: 85dvh; }

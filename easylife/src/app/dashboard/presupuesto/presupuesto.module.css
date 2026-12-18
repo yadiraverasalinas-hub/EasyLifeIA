@@ -1,5 +1,7 @@
 .header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.25rem;
@@ -22,27 +24,26 @@
 }
 
 .periodSelect:focus {
-  outline: none;
   border-color: var(--primary);
 }
 
 .subtitle {
+  margin-top: 5px;
   color: var(--text-muted);
   font-size: 0.9rem;
 }
 
 .addBtn {
   background-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   padding: 0.5rem 1rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-weight: 600;
   font-size: 0.9rem;
 }
 
 .addBtn:hover {
   background-color: var(--primary-hover);
-  transform: translateY(-1px);
 }
 
 /* Budget Card */
@@ -96,7 +97,6 @@
 }
 
 .budgetInput:focus {
-  outline: none;
 }
 
 .editBtn {
@@ -112,7 +112,7 @@
 
 .confirmBtn {
   background-color: var(--success);
-  color: white;
+  color: var(--on-primary);
   border-radius: 50%;
   width: 26px;
   height: 26px;
@@ -123,40 +123,6 @@
 }
 
 /* Circle Progress */
-.circleProgress {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-}
-
-.circleSvg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.circleTrack {
-  fill: none;
-  stroke: var(--border);
-  stroke-width: 3.5;
-}
-
-.circleFill {
-  fill: none;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  transition: stroke-dasharray 1s ease;
-}
-
-.circleText {
-  fill: var(--text);
-  font-size: 8px;
-  font-weight: 700;
-  text-anchor: middle;
-  transform: rotate(90deg);
-  transform-origin: 18px 18px;
-}
-
 /* Progress Bar */
 .progressBar {
   height: 8px;
@@ -216,7 +182,7 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.875rem;
   margin-bottom: 1rem;
 }
@@ -245,21 +211,20 @@
 
 .formGroup input:focus,
 .formGroup select:focus {
-  outline: none;
   border-color: var(--primary);
 }
 
 .saveBtn {
   width: 100%;
   padding: 0.875rem;
-  background-color: var(--secondary);
-  color: white;
+  background-color: var(--primary);
+  color: var(--on-primary);
   border-radius: var(--radius-sm);
   font-weight: 600;
 }
 
 .saveBtn:hover {
-  background-color: #152740;
+  background-color: var(--primary-hover);
 }
 
 /* Category breakdown */
@@ -282,13 +247,6 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.catIcon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-  width: 32px;
-  text-align: center;
 }
 
 .catBar {
@@ -322,7 +280,7 @@
 
 .catProgressFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  background: var(--primary);
   border-radius: var(--radius-full);
   transition: width 0.8s ease;
 }
@@ -337,29 +295,18 @@
 }
 
 .expenseList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  border-top: 1px solid var(--border);
 }
 
 .expenseCard {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.875rem 1rem;
-  transition: var(--transition);
-}
-
-.expenseCard:hover {
-  transform: translateX(2px);
-  border-color: var(--primary-light);
-}
-
-.expIcon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-  width: 32px;
-  text-align: center;
+  gap: 8px;
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
 }
 
 .expInfo {
@@ -430,8 +377,9 @@
 /* Search and Filter */
 .searchFilterRow {
   display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
 .searchInput {
@@ -445,7 +393,6 @@
 }
 
 .searchInput:focus {
-  outline: none;
   border-color: var(--primary);
 }
 
@@ -460,59 +407,7 @@
 }
 
 .filterSelect:focus {
-  outline: none;
   border-color: var(--primary);
-}
-
-/* Visual Chart */
-.chartCard {
-  padding: 1.25rem;
-  margin-bottom: 1.25rem;
-}
-
-.chartCard h3 {
-  margin-bottom: 1rem;
-}
-
-.chartContainer {
-  padding: 1rem 0;
-}
-
-.chartBars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  gap: 0.75rem;
-  height: 150px;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.chartBarGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 1;
-  max-width: 60px;
-}
-
-.chartBar {
-  width: 100%;
-  min-height: 4px;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: height 0.5s ease;
-  margin-bottom: 0.5rem;
-}
-
-.chartBarLabel {
-  font-size: 1.25rem;
-  margin-bottom: 0.25rem;
-}
-
-.chartBarValue {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--text-muted);
 }
 
 /* Savings Report */
@@ -610,4 +505,17 @@
   .savingsDetail {
     background-color: rgba(255,255,255,0.02);
   }
+}
+
+.budgetUsage { color: var(--text-muted); font-size: 0.8125rem; white-space: nowrap; }
+.budgetCard { padding: clamp(12px, 4vw, 24px); }
+.budgetTop { flex-wrap: wrap; }
+.addBtn, .periodSelect, .saveBtn, .editBtn, .confirmBtn, .expDelete { min-height: 44px; }
+.editBtn, .confirmBtn, .expDelete { min-width: 44px; }
+.editBtn { opacity: 1; }
+.searchInput, .filterSelect { flex: 1 1 135px; min-width: 0; min-height: 46px; font-size: 1rem; border-color: var(--control-border); }
+.formGroup input, .formGroup select, .budgetInput { min-width: 0; min-height: 46px; font-size: 1rem; }
+
+@media (max-width: 360px) {
+  .formGrid { grid-template-columns: 1fr; }
 }

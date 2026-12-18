@@ -1,187 +1,43 @@
 .container {
-  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  background: var(--primary);
-}
-
-.skipRow {
+  gap: 40px;
   width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  padding: 1rem;
-  position: absolute;
-  top: 0;
-  right: 0;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: max(16px, env(safe-area-inset-top)) clamp(20px, 6vw, 36px) max(18px, env(safe-area-inset-bottom));
+  background: var(--surface);
 }
 
-.skipBtn {
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: 0.5rem 1rem;
-  transition: color 0.2s;
-}
-
-.skipBtn:hover {
+.header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 26px;
+  border-radius: var(--radius-lg);
   color: var(--primary);
-}
-
-.slideWrapper {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 500px;
-}
-
-.slide {
-  text-align: center;
-  animation: fadeIn 0.5s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.emojiCircle {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3.25rem;
-  margin: 0 auto 2rem;
-  box-shadow: none;
-}
-
-.title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--secondary);
-  margin-bottom: 1rem;
-  line-height: 1.2;
-}
-
-.desc {
-  font-size: 1.1rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 2rem;
-}
-
-.dots {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
-}
-
-.dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--border);
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.dot:hover {
   background: var(--primary-light);
 }
 
-.dotActive {
-  background: var(--primary);
-  transform: scale(1.2);
-}
-
+.stepNumber { color: var(--primary); font-size: 0.8125rem; font-weight: 650; margin-bottom: 9px; }
+.description { color: var(--text-muted); max-width: 34ch; margin-top: 12px; }
+.actions { display: grid; gap: 5px; }
 .nextBtn {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-  color: white;
-  border: none;
-  padding: 1rem 2.5rem;
-  border-radius: 50px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 15px rgba(230, 57, 70, 0.35);
-  margin-bottom: 1rem;
-}
-
-.nextBtn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(230, 57, 70, 0.45);
-}
-
-.nextBtn:active {
-  transform: translateY(0);
-}
-
-.loginHint {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.loginLink {
-  background: transparent;
-  border: none;
-  color: var(--primary);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-}
-
-.loginLink:hover {
-  color: var(--primary-hover);
-}
-
-/* Logo en onboarding */
-.logoRow {
   display: flex;
+  min-height: 48px;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1.5rem;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--on-primary);
+  background: var(--primary);
+  font-weight: 650;
 }
-
-.logoImg {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(230, 57, 70, 0.2);
-}
-
-.logoLabel {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--secondary);
-}
-
-.logoAI {
-  color: var(--primary);
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .container {
-    background: linear-gradient(135deg, #121212 0%, #1a0a0a 100%);
-  }
-}
+.nextBtn:hover { background: var(--primary-hover); }
+.textButton { background: transparent; color: var(--primary); min-height: 44px; font-size: 0.875rem; font-weight: 650; }
+.loginHint { color: var(--text-muted); font-size: 0.875rem; text-align: center; }
+.loginHint button { text-decoration: underline; text-underline-offset: 3px; }

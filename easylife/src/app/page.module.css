@@ -1,162 +1,43 @@
 .loginContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-  background: linear-gradient(135deg, var(--background) 0%, #fff 100%);
-}
-
-.loginHeader {
-  background: var(--primary);
-  padding: 0.65rem 0.8rem;
-  border-radius: var(--radius-md);
-  margin-bottom: 1.5rem;
   width: 100%;
-  max-width: 400px;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: clamp(32px, 10vh, 82px) clamp(20px, 6vw, 36px) 36px;
+  background: var(--surface);
 }
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
-}
-
-.logoImage {
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  filter: none;
-}
-
-.submitBtn {
-  width: 100%;
-  padding: 1rem;
-  background-color: var(--primary);
-  color: white;
-  border-radius: var(--radius-sm);
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
-  box-shadow: none;
-}
-
-.logoTextGroup {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.logoName {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: white;
-  letter-spacing: 0.5px;
-}
-
-.logoTagline {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
-  letter-spacing: 2px;
-}
-
-.subtitle {
-  color: var(--text-muted);
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.formCard {
-  width: 100%;
-  max-width: 400px;
-  padding: 2.5rem;
-}
-
-.inputGroup {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 1.5rem;
-  gap: 0.5rem;
-}
-
-.inputGroup label {
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--secondary);
-}
+.loginHeader { margin-bottom: 36px; }
+.formCard { display: grid; gap: 15px; }
+.formTitle { margin-bottom: 4px; }
+.formTitle p { margin-top: 8px; color: var(--text-muted); font-size: 0.9375rem; }
+.inputGroup { display: grid; gap: 5px; }
+.inputGroup label { font-size: 0.875rem; font-weight: 650; }
 
 .input {
-  width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--border);
+  min-width: 0;
+  min-height: 48px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
-  background-color: var(--surface);
-  color: var(--text);
-  font-size: 1rem;
-  transition: var(--transition);
 }
 
-.input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-light);
-}
-
-.forgotPassword {
-  display: block;
-  text-align: right;
+.error {
+  padding: 10px 12px;
+  color: var(--error);
+  background: var(--danger-surface);
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
-  color: var(--primary);
-  margin-bottom: 2rem;
-  font-weight: 500;
 }
-
-.forgotPassword:hover {
-  text-decoration: underline;
-}
-
 .submitBtn {
   width: 100%;
-  padding: 1rem;
-  background-color: var(--primary);
-  color: white;
+  min-height: 48px;
+  margin-top: 3px;
   border-radius: var(--radius-sm);
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 4px 6px rgba(230, 57, 70, 0.25);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 650;
 }
-
-.submitBtn:hover {
-  background-color: var(--primary-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 12px rgba(230, 57, 70, 0.3);
-}
-
-.submitBtn:active {
-  transform: translateY(0);
-}
-
-.registerLink {
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
-.registerLink a {
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.registerLink a:hover {
-  text-decoration: underline;
-}
-
-@media (prefers-color-scheme: dark) {
-  .loginContainer {
-    background: linear-gradient(135deg, #121212 0%, #1a1a1a 100%);
-  }
-}
+.submitBtn:hover { background: var(--primary-hover); }
+.registerLink { margin-top: 7px; color: var(--text-muted); font-size: 0.875rem; text-align: center; }
+.registerLink a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }

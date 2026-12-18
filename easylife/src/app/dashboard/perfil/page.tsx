@@ -92,7 +92,7 @@ export default function Perfil() {
     if (confirm("¿Estás seguro de que deseas cancelar tu suscripción Premium? Perderás acceso a las funciones exclusivas.")) {
       setIsPremium(false);
       localStorage.removeItem("easylife_premium");
-      alert("Suscripción cancelada. Volverás al Plan Gratuito.");
+      alert("Suscripción cancelada. Volverás al Plan gratuito.");
     }
   };
 
@@ -295,9 +295,9 @@ export default function Perfil() {
   const avatar = email.charAt(0).toUpperCase();
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className={styles.header}>
-        <h1>Mi Perfil</h1>
+        <h1>Mi perfil</h1>
       </header>
 
       <div className={`glass-panel ${styles.avatarCard} ${isPremium ? styles.avatarCardPremium : ""}`}>
@@ -305,7 +305,7 @@ export default function Perfil() {
         <div>
           <h2 className={styles.userName} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             {email.split("@")[0]}
-            {isPremium && <span className={styles.premiumBadge}>⭐ Premium</span>}
+            {isPremium && <span className={styles.premiumBadge}>Premium</span>}
           </h2>
           <p className={styles.userEmail}>{email}</p>
         </div>
@@ -328,12 +328,12 @@ export default function Perfil() {
 
       <div className={`glass-panel ${styles.preferencesCard}`}>
         <div className={styles.preferencesHeader}>
-          <h3>🥗 Preferencias Alimenticias</h3>
+          <h3>Preferencias alimenticias</h3>
           <button 
             className={styles.editBtn}
             onClick={() => setIsEditingPreferences(!isEditingPreferences)}
           >
-            {isEditingPreferences ? "✕" : "✏️ Editar"}
+            {isEditingPreferences ? "Cancelar" : "Editar"}
           </button>
         </div>
         
@@ -374,7 +374,7 @@ export default function Perfil() {
       {/* Nutritional Report */}
       <div className={`glass-panel ${styles.nutritionCard}`}>
         <div className={styles.nutritionHeader}>
-          <h3>🥗 Reporte Nutricional</h3>
+          <h3>Reporte nutricional</h3>
           <span className={styles.nutritionPeriod}>Últimos 7 días</span>
         </div>
         <NutritionReport cookedRecipes={cookedRecipes} />
@@ -383,9 +383,9 @@ export default function Perfil() {
       {/* Subscription */}
       <div className={`glass-panel ${styles.subscriptionCard} ${isPremium ? styles.subscriptionCardPremium : ""}`}>
         <div className={styles.subscriptionHeader}>
-          <h3>⭐ Suscripción Premium</h3>
+          <h3>Suscripción</h3>
           <span className={isPremium ? styles.currentPlanPremium : styles.currentPlan}>
-            {isPremium ? "Plan Premium Activo ⭐" : "Plan Gratuito"}
+            {isPremium ? "Premium" : "Plan gratuito"}
           </span>
         </div>
         <div className={styles.subscriptionContent}>
@@ -419,7 +419,7 @@ export default function Perfil() {
             </div>
             <div className={styles.featureItem}>
               <span className={styles.featureIcon}>✓</span>
-              <span>Planificación inteligente con IA</span>
+              <span>Planificación de comidas</span>
             </div>
           </div>
         </div>
@@ -428,24 +428,23 @@ export default function Perfil() {
       <div className={`glass-panel ${styles.settingsCard}`}>
         <h3>Configuración</h3>
         <button className={styles.settingItem} onClick={handleClearAll}>
-          <span>🗑 Limpiar mis datos</span>
+          <span>Limpiar mis datos</span>
           <span className={styles.arrow}>›</span>
         </button>
         <div className={styles.divider} />
         <button className={`${styles.settingItem} ${styles.logoutItem}`} onClick={handleLogout}>
-          <span>🚪 Cerrar sesión</span>
+          <span>Cerrar sesión</span>
           <span className={styles.arrow}>›</span>
         </button>
       </div>
 
-      <p className={styles.version}>EasyLife AI · MVP v1.0</p>
 
       {/* Payment Modal */}
       {showPaymentModal && (
         <div className={styles.modalOverlay}>
           <div className={`glass-panel ${styles.modalContent}`}>
             <div className={styles.modalHeader}>
-              <h3>💳 Activar EasyLife Premium</h3>
+              <h3>Activar Premium</h3>
               <button className={styles.closeModalBtn} onClick={() => setShowPaymentModal(false)}>✕</button>
             </div>
             <form onSubmit={handleSubscribe} className={styles.paymentForm}>
@@ -510,7 +509,7 @@ export default function Perfil() {
                 {isProcessing ? "Procesando pago..." : "Pagar y Activar Premium"}
               </button>
               
-              <p className={styles.paymentSecure}>🔒 Pago seguro simulado de prueba</p>
+              <p className={styles.paymentSecure}>Pago simulado</p>
             </form>
           </div>
         </div>

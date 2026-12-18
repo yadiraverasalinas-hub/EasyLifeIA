@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Icon from "@/components/Icon";
 import styles from "./compras.module.css";
 
 interface ShoppingItem {
@@ -213,14 +214,14 @@ export default function Compras() {
   const checked = items.filter(i => i.checked);
 
   return (
-    <div className="animate-fade-in">
+    <div>
       <header className={styles.header}>
         <div>
-          <h1>Lista de Compras</h1>
-          <p className={styles.subtitle}>{pending.length} pendiente(s) · {checked.length} comprado(s)</p>
+          <h1>Lista de compras</h1>
+          <p className={styles.subtitle}>{pending.length} por comprar · {checked.length} comprados</p>
         </div>
         <div className={styles.headerActions}>
-          <button className={styles.shareBtn} onClick={shareToWhatsApp} title="Compartir por WhatsApp">
+          <button className={styles.shareBtn} onClick={shareToWhatsApp} aria-label="Compartir por WhatsApp">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
             </svg>
@@ -232,7 +233,7 @@ export default function Compras() {
               setIsAdding(!isAdding);
             }
           }}>
-            {isEditing ? "✕ Cancelar Edición" : isAdding ? "✕" : "+ Añadir"}
+            {isEditing || isAdding ? "Cancelar" : "Añadir"}
           </button>
         </div>
       </header>
@@ -242,7 +243,7 @@ export default function Compras() {
           <div className={styles.formRow}>
             <input
               type="text"
-              placeholder="Nombre del ítem"
+              placeholder="Nombre" aria-label="Nombre del producto"
               value={newItem}
               onChange={e => setNewItem(e.target.value)}
               className={styles.addInput}
@@ -251,7 +252,7 @@ export default function Compras() {
             />
             <input
               type="text"
-              placeholder="Cantidad"
+              placeholder="Cantidad" aria-label="Cantidad"
               value={newQty}
               onChange={e => setNewQty(e.target.value)}
               className={styles.addQtyInput}
@@ -259,7 +260,7 @@ export default function Compras() {
           </div>
           <div className={styles.formRow}>
             <select
-              value={newUnit}
+              aria-label="Unidad" value={newUnit}
               onChange={e => setNewUnit(e.target.value)}
               className={styles.addSelect}
             >
@@ -274,7 +275,7 @@ export default function Compras() {
             </select>
             <input
               type="text"
-              placeholder="Categoría (opcional)"
+              placeholder="Categoría" aria-label="Categoría (opcional)"
               value={newCategory}
               onChange={e => setNewCategory(e.target.value)}
               className={styles.addInput}
@@ -284,13 +285,13 @@ export default function Compras() {
             <input
               type="number"
               step="0.01"
-              placeholder="Precio / Costo (S/) [Opcional]"
+              placeholder="Precio (S/)" aria-label="Precio en soles (opcional)"
               value={newPrice}
               onChange={e => setNewPrice(e.target.value)}
               className={styles.addInput}
             />
             <select
-              value={newPriority}
+              aria-label="Prioridad" value={newPriority}
               onChange={e => setNewPriority(e.target.value as "low" | "medium" | "high")}
               className={styles.addSelect}
             >
@@ -301,7 +302,7 @@ export default function Compras() {
           </div>
           <div className={styles.formRow} style={{ justifyContent: "flex-end", marginTop: "0.5rem" }}>
             <button type="submit" className={styles.saveBtn} style={{ width: "100%" }}>
-              {isEditing ? "Actualizar Ítem" : "Agregar Ítem"}
+              {isEditing ? "Guardar cambios" : "Añadir producto"}
             </button>
           </div>
         </form>
@@ -309,9 +310,8 @@ export default function Compras() {
 
       {items.length === 0 ? (
         <div className={styles.emptyState}>
-          <p style={{ fontSize: "3rem" }}>🛒</p>
           <p>Tu lista de compras está vacía.</p>
-          <p style={{ fontSize: "0.85rem" }}>Puedes agregar ítems manualmente o desde una receta.</p>
+          <p style={{ fontSize: "0.85rem" }}>Añade un producto o envía ingredientes desde una receta.</p>
         </div>
       ) : (
         <>
@@ -322,7 +322,7 @@ export default function Compras() {
               <div className={styles.list}>
                 {pending.map(item => (
                   <div key={item.id} className={`glass-panel ${styles.itemCard} ${styles["priority_" + item.priority]}`}>
-                    <button className={styles.checkbox} onClick={() => toggleItem(item.id)}>
+                    <button className={styles.checkbox} onClick={() => toggleItem(item.id)} aria-pressed={item.checked} aria-label={"Marcar como comprado: " + item.name}>
                       <div className={styles.checkboxCircle} />
                     </button>
                     <div className={styles.itemInfo}>
@@ -339,12 +339,12 @@ export default function Compras() {
                       </div>
                     </div>
                     <div className={styles.cardActions}>
-                      <button className={styles.editBtn} onClick={() => startEdit(item)} title="Editar">
+                      <button className={styles.editBtn} onClick={() => startEdit(item)} aria-label={"Editar " + item.name}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
                         </svg>
                       </button>
-                      <button className={styles.deleteBtn} onClick={() => removeItem(item.id)}>✕</button>
+                      <button className={styles.deleteBtn} onClick={() => removeItem(item.id)} aria-label={"Eliminar " + item.name}><Icon name="trash" size={18} /></button>
                     </div>
                   </div>
                 ))}
@@ -356,20 +356,20 @@ export default function Compras() {
           {checked.length > 0 && (
             <div className={styles.section}>
               <div className={styles.sectionHeader}>
-                <h3 className={styles.sectionTitle}>Comprados ✅</h3>
+                <h3 className={styles.sectionTitle}>Comprados</h3>
                 <div className={styles.actionBtns}>
                   <button className={styles.actionBtn} onClick={moveToPantry}>
-                    📦 Mover a despensa
+                    Mover a despensa
                   </button>
                   <button className={`${styles.actionBtn} ${styles.clearBtn}`} onClick={clearChecked}>
-                    🗑 Limpiar
+                    Limpiar
                   </button>
                 </div>
               </div>
               <div className={styles.list}>
                 {checked.map(item => (
-                  <div key={item.id} className={`glass-panel ${styles.itemCard} ${styles.checkedCard}`}>
-                    <button className={`${styles.checkbox} ${styles.checkboxDone}`} onClick={() => toggleItem(item.id)}>
+                  <div key={item.id} className={`glass-panel ${styles.itemCard}`}>
+                    <button className={`${styles.checkbox} ${styles.checkboxDone}`} onClick={() => toggleItem(item.id)} aria-pressed={item.checked} aria-label={"Marcar como comprado: " + item.name}>
                       <div className={styles.checkboxCircleFill}>✓</div>
                     </button>
                     <div className={styles.itemInfo}>
@@ -383,12 +383,12 @@ export default function Compras() {
                       </div>
                     </div>
                     <div className={styles.cardActions}>
-                      <button className={styles.editBtn} onClick={() => startEdit(item)} title="Editar">
+                      <button className={styles.editBtn} onClick={() => startEdit(item)} aria-label={"Editar " + item.name}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                           <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
                         </svg>
                       </button>
-                      <button className={styles.deleteBtn} onClick={() => removeItem(item.id)}>✕</button>
+                      <button className={styles.deleteBtn} onClick={() => removeItem(item.id)} aria-label={"Eliminar " + item.name}><Icon name="trash" size={18} /></button>
                     </div>
                   </div>
                 ))}
@@ -403,16 +403,16 @@ export default function Compras() {
         <div className={styles.modalOverlay} onClick={() => setShowPremiumModal(false)}>
           <div className={`glass-panel ${styles.premiumModal}`} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <h3>🌟 Funcionalidad Premium</h3>
+              <h3>Compartir por WhatsApp</h3>
               <button onClick={() => setShowPremiumModal(false)}>✕</button>
             </div>
             <div className={styles.modalContent}>
               <p>Compartir tu lista de compras por WhatsApp es una funcionalidad premium.</p>
               <ul className={styles.premiumFeatures}>
-                <li>✅ Compartir lista por WhatsApp</li>
-                <li>✅ Recomendaciones de IA avanzadas</li>
-                <li>✅ Reportes nutricionales detallados</li>
-                <li>✅ Sin anuncios</li>
+                <li>Compartir lista por WhatsApp</li>
+                <li>Recomendaciones de IA avanzadas</li>
+                <li>Reportes nutricionales detallados</li>
+                <li>Sin anuncios</li>
               </ul>
               <button className={styles.upgradeBtn} onClick={() => {
                 localStorage.setItem("easylife_premium", "true");
@@ -431,7 +431,7 @@ export default function Compras() {
         <div className={styles.modalOverlay} onClick={() => setPriceModal(null)}>
           <div className={`glass-panel ${styles.premiumModal}`} style={{ maxWidth: 320 }} onClick={e => e.stopPropagation()}>
             <div className={styles.modalHeader}>
-              <h3>💰 Registrar gasto</h3>
+              <h3>Registrar gasto</h3>
               <button onClick={() => setPriceModal(null)}>✕</button>
             </div>
             <div className={styles.modalContent}>

@@ -3,102 +3,71 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AppLogo from "@/components/AppLogo";
+import Icon, { type IconName } from "@/components/Icon";
 import styles from "./onboarding.module.css";
 
-const STEPS = [
+const steps: { icon: IconName; title: string; description: string }[] = [
   {
-    emoji: "👋",
-    title: "¡Bienvenido a EasyLife AI!",
-    desc: "Tu asistente culinario inteligente. Organiza tu despensa, planifica tus comidas y ahorra dinero.",
-    btnLabel: "Empezar",
+    icon: "pantry",
+    title: "Qué tienes en casa",
+    description: "Registra tus ingredientes y consulta cuáles vencen pronto.",
   },
   {
-    emoji: "🥦",
-    title: "Gestiona tu despensa",
-    desc: "Registra los ingredientes que tienes en casa y recibe alertas cuando estén por vencer.",
-    btnLabel: "Siguiente",
+    icon: "recipes",
+    title: "Qué puedes cocinar",
+    description: "Encuentra recetas según lo que tienes en la despensa y revisa qué ingredientes faltan.",
   },
   {
-    emoji: "🍽️",
-    title: "Descubre recetas",
-    desc: "Te sugerimos recetas basadas en lo que ya tienes. Sin desperdicios, sin complicaciones.",
-    btnLabel: "Siguiente",
+    icon: "calendar",
+    title: "Qué vas a comprar",
+    description: "Organiza tus comidas de la semana y crea la lista de compras a partir de las recetas elegidas.",
   },
   {
-    emoji: "📅",
-    title: "Planifica tu semana",
-    desc: "Organiza tus comidas de la semana y genera automáticamente tu lista de compras.",
-    btnLabel: "Siguiente",
-  },
-  {
-    emoji: "💰",
-    title: "Controla tu presupuesto",
-    desc: "Lleva el registro de tus gastos alimenticios y mantente dentro de tu presupuesto mensual.",
-    btnLabel: "¡Comenzar ahora!",
+    icon: "wallet",
+    title: "Cuánto vas gastando",
+    description: "Registra tus gastos de alimentación y consulta cuánto queda de tu presupuesto.",
   },
 ];
 
 export default function Onboarding() {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const current = steps[step];
+  const isLast = step === steps.length - 1;
 
-  const handleNext = () => {
-    if (step < STEPS.length - 1) {
-      setStep(step + 1);
-    } else {
-      localStorage.setItem("easylife_onboarding_done", "true");
-      router.push("/registro");
-    }
-  };
-
-  const handleSkip = () => {
+  const finish = (destination: "/" | "/registro") => {
     localStorage.setItem("easylife_onboarding_done", "true");
-    router.push("/registro");
+    router.push(destination);
   };
-
-  const current = STEPS[step];
 
   return (
     <main className={styles.container}>
-      <div className={styles.skipRow}>
-        {step < STEPS.length - 1 && (
-          <button className={styles.skipBtn} onClick={handleSkip}>Omitir</button>
-        )}
-      </div>
+      <header className={styles.header}>
+        <AppLogo />
+        <button type="button" className={styles.textButton} onClick={() => finish("/registro")}>Omitir</button>
+      </header>
 
-      {/* Logo en la parte superior */}
-      <div className={styles.logoRow}>
-        <AppLogo className={styles.logoImg} size={40} />
-      </div>
+      <section className={styles.content} aria-live="polite">
+        <div className={styles.stepIcon}><Icon name={current.icon} size={36} /></div>
+        <p className={styles.stepNumber}>Paso {step + 1} de {steps.length}</p>
+        <h1>{current.title}</h1>
+        <p className={styles.description}>{current.description}</p>
+      </section>
 
-      <div className={styles.slideWrapper}>
-        <div className={styles.slide} key={step}>
-          <div className={styles.emojiCircle}>{current.emoji}</div>
-          <h1 className={styles.title}>{current.title}</h1>
-          <p className={styles.desc}>{current.desc}</p>
-        </div>
-      </div>
-
-      <div className={styles.dots}>
-        {STEPS.map((_, i) => (
-          <button
-            key={i}
-            className={`${styles.dot} ${i === step ? styles.dotActive : ""}`}
-            onClick={() => setStep(i)}
-          />
-        ))}
-      </div>
-
-      <button className={styles.nextBtn} onClick={handleNext}>
-        {current.btnLabel} →
-      </button>
-
-      <p className={styles.loginHint}>
-        ¿Ya tienes cuenta?{" "}
-        <button className={styles.loginLink} onClick={() => router.push("/")}>
-          Inicia sesión
+      <div className={styles.actions}>
+        <button type="button" className={styles.nextBtn}
+          onClick={() => isLast ? finish("/registro") : setStep(step + 1)}>
+          {isLast ? "Crear una cuenta" : "Continuar"}
+          <Icon name="chevron" size={18} />
         </button>
-      </p>
+        {step > 0 && (
+          <button type="button" className={styles.textButton} onClick={() => setStep(step - 1)}>Atrás</button>
+        )}
+        <p className={styles.loginHint}>
+          ¿Ya tienes cuenta?{" "}
+          <button type="button" className={styles.textButton} onClick={() => finish("/")}>Inicia sesión</button>
+        </p>
+      </div>
     </main>
   );
 }
